@@ -189,15 +189,21 @@ def tiles():
     return stats("<ul class='tiles'>" + "".join(f"<li><b>{n:,}</b><span>{x}</span></li>" for n, x in t) + "</ul>")
 
 
+def version(tag):
+    """4.0.46 from xbox-v4.0.46, and 4.0.38 from the older v4.0.38.0-xbox-5gb."""
+    m = re.search(r"\d+\.\d+\.\d+", tag)
+    return m[0] if m else tag
+
+
 def chart():
     """Downloads of each version, newest first. A real table, so it reads without the bars."""
     done = sorted((r for r in XBOX if r is not NIGHTLY), key=lambda r: r["published_at"], reverse=True)
-    rows = [(r["tag_name"].removeprefix("xbox-v"), count(r)) for r in done[:12]]
+    rows = [(version(r["tag_name"]), count(r)) for r in done[:12]]
     top = max([n for _, n in rows] + [1])
     body = "".join(f"<tr title='{html.escape(v, True)}: {n:,} downloads'><th scope='row'>{html.escape(v)}</th><td><i style='width:{n / top * 100:.1f}%'></i><span>{n:,}</span></td></tr>" for v, n in rows)
     older = sum(count(r) for r in done[12:])
-    more = f"<p class='small'>{len(done) - 12} older versions: {older:,} downloads together.</p>" if len(done) > 12 else ""
-    return stats(f"<table class='bars'><caption>Downloads of the newest {len(rows)} stable versions</caption><thead><tr><th scope='col'>Version</th><th scope='col'>Downloads</th></tr></thead><tbody>{body}</tbody></table>{more}")
+    more = f"<p class='small'>{len(done) - 12} older releases: {older:,} downloads together.</p>" if len(done) > 12 else ""
+    return stats(f"<table class='bars'><caption>Downloads of the newest {len(rows)} releases</caption><thead><tr><th scope='col'>Version</th><th scope='col'>Downloads</th></tr></thead><tbody>{body}</tbody></table>{more}")
 
 
 def table(head, rows):
