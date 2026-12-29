@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates and saves · YeetShot docs</title>
+<meta name="description" content="Update without losing anything, and where your saves are.">
+<meta property="og:title" content="Updates and saves · YeetShot docs">
+<meta property="og:description" content="Update without losing anything, and where your saves are.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/updating/'><meta property='og:url' content='https://docs.yeetshot.com/updating/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/'>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/' aria-current=page>Updates and saves</a></li><li><a href='../troubleshooting/'>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/'>The Xbox side</a></li><li><a href='../d3d12/'>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>Updates and saves</h1><p class='lead'>Update without losing anything, and where your saves are.</p><h2 id="updating">Updating</h2>
+<p><strong>The launcher.</strong> Install the newer <code>Longshot.msix</code> over the old one, the same way as the first time. From 4.0.46 on, the <strong>Update</strong> row looks
+for a newer version on GitHub, and shows a code to scan with your phone. The app cannot install it by itself: on a console in
+Developer Mode that can leave an app that no longer opens. Looking for an update sends nothing about you or your game.</p>
+<p><strong>The game.</strong> A new launcher does not change the game you built before. Press <strong>Build</strong> again, or, from 4.0.46 on, <strong>Update</strong>: when you have the
+newest launcher and a finished game from an older one, it compiles only what changed. Your old game stays until the new one is done.
+Update does nothing to a game that was never built to the end: press Build for that.</p>
+<div class='warn' role='note'><p><strong class='tag'>Warning</strong></p><p><strong>Do not uninstall YeetShot to update it.</strong> That deletes its settings, your saves, and your game if Build storage is Internal.</p>
+</div>
+<h2 id="your-saves">Your saves</h2>
+<p>Saves are in the app's own storage. From 4.0.46 on, the launcher copies them to <code>Longshot\save-backups</code> on your USB drive when it starts
+and when you press Play, if they have changed. The newest 15 copies stay. If the app has no saves, as after an uninstall, it puts the newest
+copy back. It never writes over a save you have.</p>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/README.md'>README.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/README.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../launcher/'><small>Before</small>The launcher</a><a class='next' href='../troubleshooting/'><small>Next</small>Fix a problem</a></nav></div>
+</main>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#updating'>Updating</a></li><li><a href='#your-saves'>Your saves</a></li></ul></nav>
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>

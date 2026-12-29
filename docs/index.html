@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YeetShot documentation</title>
+<meta name="description" content="How to install, use and understand YeetShot, the experimental Xbox Series X|S port. Follows the project&#x27;s own repository.">
+<meta property="og:title" content="YeetShot documentation">
+<meta property="og:description" content="How to install, use and understand YeetShot, the experimental Xbox Series X|S port. Follows the project&#x27;s own repository.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/'><meta property='og:url' content='https://docs.yeetshot.com/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="./"><img src="assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='status/'>Where it stands</a></li><li><a href='install/'>Install guide</a></li><li><a href='launcher/'>The launcher</a></li><li><a href='updating/'>Updates and saves</a></li><li><a href='troubleshooting/'>Fix a problem</a></li><li><a href='glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='how-it-works/'>How it works</a></li><li><a href='repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='contributing/'>Contributing</a></li><li><a href='building/'>Build from source</a></li><li><a href='xbox/'>The Xbox side</a></li><li><a href='d3d12/'>The Direct3D 12 renderer</a></li><li><a href='d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>YeetShot documentation</h1><p class='lead'>How to install it, use it and understand it. New here? Start with the <a href='install/'>install guide</a>.</p><p class='notice'><strong>Test build, not a finished port.</strong> You need your own copy of the game. <a href='status/'>See where it stands</a></p><h2>Play</h2><div class='cards'><section><h3><a href='status/'>Where it stands</a></h3><p>What works on a console, what is open, and the known limits.</p></section><section><h3><a href='install/'>Install guide</a></h3><p>From the download to the title screen, in five steps.</p></section><section><h3><a href='launcher/'>The launcher</a></h3><p>Every row of every tab, and the two modes.</p></section><section><h3><a href='updating/'>Updates and saves</a></h3><p>Update without losing anything, and where your saves are.</p></section><section><h3><a href='troubleshooting/'>Fix a problem</a></h3><p>What you see, what to do, and what to send in a report.</p></section><section><h3><a href='glossary/'>Words explained</a></h3><p>ROMFS, ExeFS, FSR and the other words, in plain English.</p></section></div><h2>Understand</h2><div class='cards'><section><h3><a href='how-it-works/'>How it works</a></h3><p>From your own game files to a program the console runs.</p></section><section><h3><a href='repository/'>What is in the repository</a></h3><p>Which folder holds what.</p></section></div><h2>Develop</h2><div class='cards'><section><h3><a href='contributing/'>Contributing</a></h3><p>What helps, and the one rule without exceptions.</p></section><section><h3><a href='building/'>Build from source</a></h3><p>Make the Xbox package yourself.</p></section><section><h3><a href='xbox/'>The Xbox side</a></h3><p>The app, the loader, the host layer, the probe and the logs.</p></section><section><h3><a href='d3d12/'>The Direct3D 12 renderer</a></h3><p>How the game's drawing gets onto the console.</p></section><section><h3><a href='d3d12-memory/'>Direct3D 12: memory and visibility</a></h3><p>Living within 5 GB, and the game's visibility work.</p></section></div>
+<div class="end"></div>
+</main>
+
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="assets/site.js?v=dd876925"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix a problem · YeetShot docs</title>
+<meta name="description" content="What you see, what to do, and what to send in a report.">
+<meta property="og:title" content="Fix a problem · YeetShot docs">
+<meta property="og:description" content="What you see, what to do, and what to send in a report.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/troubleshooting/'><meta property='og:url' content='https://docs.yeetshot.com/troubleshooting/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/'>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/'>Updates and saves</a></li><li><a href='../troubleshooting/' aria-current=page>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/'>The Xbox side</a></li><li><a href='../d3d12/'>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>Fix a problem</h1><p class='lead'>What you see, what to do, and what to send in a report.</p><div class='warn' role='note'><p><strong>Never run a command that somebody posts in an issue as a "fix".</strong> One such command, posted there, was malware.</p></div><table>
+<thead>
+<tr>
+<th scope="col">What you see</th>
+<th scope="col">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="What you see">The build or the game stops for no reason, and the launcher shows about 1 GB</td>
+<td data-label="What to do">Set <strong>App type</strong> to <strong>Game</strong> in Dev Home, <a href="../install/#1-install-the-app">step 1</a></td>
+</tr>
+<tr>
+<td data-label="What you see">The folder rows say &quot;Not selected&quot;</td>
+<td data-label="What to do">Check the <a href="../install/#2-put-your-game-files-on-the-drive">layout</a>, then press A on <strong>ROMFS folder</strong> to look again</td>
+</tr>
+<tr>
+<td data-label="What you see">&quot;incomplete&quot; beside a ROMFS folder</td>
+<td data-label="What to do">The copy of your files is missing something, and the row says what. Copy the folder again</td>
+</tr>
+<tr>
+<td data-label="What you see">The build has not moved for hours</td>
+<td data-label="What to do">You probably left the app, and the console paused it. Keep YeetShot on the screen. If it was closed, press Build: it goes on from there</td>
+</tr>
+<tr>
+<td data-label="What you see">The build failed</td>
+<td data-label="What to do">Press Build again: what is compiled is kept. If it fails at the same place, report it with <code>build.log</code></td>
+</tr>
+<tr>
+<td data-label="What you see">The build stands at 99.0% (4.0.45)</td>
+<td data-label="What to do">It is most likely still joining the files and making the shader list, which can take more than 10 minutes. Leave it on the screen. 4.0.46 shows the real progress of these steps</td>
+</tr>
+<tr>
+<td data-label="What you see">Sound but no picture</td>
+<td data-label="What to do">On the first start, wait a few minutes. If it stays, leave the game running for another minute, so that the log can say how far it got</td>
+</tr>
+<tr>
+<td data-label="What you see">The controller does nothing in the game</td>
+<td data-label="What to do">The game was built by a version before 4.0.40. Press Build again</td>
+</tr>
+<tr>
+<td data-label="What you see">A black screen after the opening movie, with sound, and the controls work</td>
+<td data-label="What to do">The same as &quot;Graphics device lost&quot; below: the graphics driver stopped, and the game goes on without a picture. 4.0.46 has changes for the two causes players' logs showed; the second is not confirmed on a console yet. If it still happens, wait about 90 seconds before you close the app, so that the log can say what it waited for. Then: each start leaves out what the driver stopped in, so close the app and load the same place again, up to four times. Then send <code>longshot_log.txt</code>, <code>longshot_log_previous.txt</code> and <code>launcher.log</code></td>
+</tr>
+<tr>
+<td data-label="What you see">&quot;Graphics device lost&quot;</td>
+<td data-label="What to do">The console's graphics driver stopped. Close the app and start it again: where the log says what it stopped in, the next start leaves that out, and something may be missing from the picture. It is the open problem of this port, and a report helps</td>
+</tr>
+<tr>
+<td data-label="What you see">&quot;undefined symbol: DllMainCRTStartup&quot; or &quot;longshot_uwp_...&quot; while building</td>
+<td data-label="What to do">The console was short of resources, and the linker left out a file it could not open. Nothing is wrong with your files. Press Build again: what is compiled is kept. From 4.0.46 on the build waits and tries again by itself</td>
+</tr>
+<tr>
+<td data-label="What you see">The game closes in Kokiri Forest</td>
+<td data-label="What to do">Known, see <a href="../status/">Where it stands</a>. Use the optimised ROMFS and the default Graphics tab, and send the logs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reporting-a-problem">Reporting a problem</h2>
+<p><a href="https://github.com/Yeetbot159/Yeetshot/issues">Open an issue</a> with your console, the YeetShot version, what you did, and these files from
+the <code>Longshot</code> folder of your USB drive:</p>
+<table>
+<thead>
+<tr>
+<th scope="col">File</th>
+<th scope="col">What is in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="File"><code>launcher.log</code></td>
+<td data-label="What is in it">The launcher: version, console, builds, and why there was no picture</td>
+</tr>
+<tr>
+<td data-label="File"><code>longshot_log.txt</code></td>
+<td data-label="What is in it">The game's last start. <code>longshot_log_previous.txt</code> is the one before</td>
+</tr>
+<tr>
+<td data-label="File"><code>build.log</code></td>
+<td data-label="What is in it">The last build</td>
+</tr>
+</tbody>
+</table>
+<p>They hold no game files. They do name the folders on your drive, so look through them if those names are private. <strong>Never attach game files,
+<code>romfs</code> or <code>exefs</code> folders, or the built game.</strong></p>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/README.md'>README.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/README.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../updating/'><small>Before</small>Updates and saves</a><a class='next' href='../glossary/'><small>Next</small>Words explained</a></nav></div>
+</main>
+
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Direct3D 12 renderer · YeetShot docs</title>
+<meta name="description" content="How the game&#x27;s drawing gets onto the console.">
+<meta property="og:title" content="The Direct3D 12 renderer · YeetShot docs">
+<meta property="og:description" content="How the game&#x27;s drawing gets onto the console.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/d3d12/'><meta property='og:url' content='https://docs.yeetshot.com/d3d12/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/'>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/'>Updates and saves</a></li><li><a href='../troubleshooting/'>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/'>The Xbox side</a></li><li><a href='../d3d12/' aria-current=page>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>The Direct3D 12 renderer</h1><p class='lead'>How the game's drawing gets onto the console.</p><p><code>gpu/d3d12/</code> builds <code>longshot_d3d12.dll</code>, which the game loads in place of the Vulkan back end with <code>RX_D3D12=1</code>. The
+Xbox package has no other. This page is the map the code's comments point into: what each part does and where it is. The
+numbers and the reasons are in the comments themselves; where this page and the code disagree, the code is right. Every
+switch named here has its row in <code>gpu/vk/switches.def</code>.</p>
+<p>What was measured of its memory: <a href="../d3d12-memory/">memory and visibility</a>. The console package's settings:
+<code>xbox/app/modules.h</code>.</p>
+<h2 id="1-the-seam">1. The seam</h2>
+<p>The DLL exports <code>mkwvk_init</code> alone (<code>d3d_api.cpp</code>) and answers through the same table of functions as the Vulkan back end
+(<code>gpu/vk/vk_api.h</code>). <code>host/rx_backend.c</code> loads it, and falls back to Vulkan where that exists. The game's settings arrive
+as a snapshot (<code>d3d_settings.cpp</code>); the menu is drawn by the game's own side (<code>d3d_ui_game.cpp</code>, <code>d3d_ui_paint.cpp</code>).</p>
+<h2 id="2-the-replay">2. The replay</h2>
+<p>The game's NVN commands are recorded as a stream of operations and replayed in order into Direct3D 12 command lists
+(<code>d3d_replay.cpp</code>), under one lock, <code>replay_mu</code>. A queue that waits for an event stops; the present lets it go on, after
+<code>RX_D3D12_HOLD_MS</code> at most.</p>
+<h2 id="3-shaders-and-pipelines">3. Shaders and pipelines</h2>
+<p>The game's programs are Maxwell code. Eden's compiler reads them and writes SPIR-V, and Mesa's <code>spirv_to_dxil</code> turns that
+into DXIL (<code>d3d_shader.cpp</code>). The driver compiles the DXIL when a pipeline is made.</p>
+<h3 id="35-signing-and-the-cache">3.5 Signing and the cache</h3>
+<p>Direct3D takes only DXIL with a valid hash, so each shader is given its own (<code>d3d_dxil_hash.h</code>). What translation made is
+kept in <code>longshot_d3d12_programs.bin</code> (<code>d3d_progcache.cpp</code>). The file is good for one translator: its stamp covers the
+translator's sources, the GPU's abilities and the switches that change the output. Another stamp starts it again, empty.
+<code>d3d_prepare.cpp</code> can translate the known programs ahead of play.</p>
+<h3 id="36-workers">3.6 Workers</h3>
+<p>Translation's second half and every pipeline are jobs on worker threads (<code>d3d_jobs.cpp</code>, <code>RX_D3D12_WORKERS</code>). A job runs
+once, on a worker or on the thread that waits for it. A draw that may be left out is left out while its pipeline is made;
+the others wait, <code>RX_D3D12_PIPE_WAIT_S</code> seconds at most where that is set: a frame's waits together, then one second each. A small pipeline waited for gets a thread of its
+own when large ones hold every worker, if there is memory for it. Work nothing waits for goes on the idle lane. Near the
+memory limit one pipeline is made at a time; one stuck in the driver for <code>RX_D3D12_STUCK_S</code> seconds, and one on the idle
+lane, do not hold the others back.</p>
+<h3 id="37-the-pipeline-store">3.7 The pipeline store</h3>
+<p>The driver's compiled form of each pipeline is kept in <code>longshot_d3d12_pipelines.bin</code> (<code>d3d_pipestore.cpp</code>), so that a later
+run does not compile it again. The Xbox's driver lost the device with it, so there it is off unless
+<code>RX_D3D12_PIPELINE_STORE=1</code>. What a driver took a second or
+more over, compute or graphics, is noted in <code>longshot_d3d12_slow_compute.bin</code>, and with <code>RX_D3D12_WARM_COMPUTE=1</code> made ahead at the next
+start on the idle lane (<code>d3d_warm.h</code>). When memory is short, those made ahead that no draw asked for yet are let go, but for the slow ones.</p>
+<h3 id="38-the-storage-buffer-tables-in-a-loop">3.8 The storage buffer tables in a loop</h3>
+<p>A program that reads global memory finds the address in one of two ways: in the page table, or by a search of its storage
+buffers. The search written out at each access makes some programs very large, and the console's driver may not finish them.
+<code>RX_D3D12_SSBO_LOOP=1</code> searches in a loop; <code>RX_D3D12_COMPUTE_TABLE_ALONE=1</code> gives compute programs, and
+the mesh fallback's task and mesh stages, the page table alone.
+<code>RX_D3D12_GP_TABLE</code> picks the way for all programs. <code>RX_D3D12_COMPUTE_MOST_KB</code> leaves out what is still too large.</p>
+<h3 id="39-the-preparation">3.9 The preparation</h3>
+<p>The build writes every shader of the game to <code>longshot_shaders.bin</code>. <code>d3d_prepare.cpp</code> translates that list into the program cache, the
+compute programs first, then the mesh ones. <code>RX_D3D12_PREPARE=1</code> does it while the game runs. The console's launcher does it with no game
+running, by the row <strong>Precompile</strong>: <code>longshot_d3d12.dll</code>'s export <code>longshot_d3d12_prepare</code> (<code>d3d_prepare_api.h</code>), in two steps.</p>
+<ol>
+<li><strong>Shaders.</strong> Each program of the list is translated and kept on the disk, on six workers. A program the app ended in is made last and
+alone at the next preparation, and left to play after two such ends (<code>d3d_prepare_journal.h</code>). When the whole list is kept,
+<code>longshot_d3d12_prepared.bin</code> says so, and the step is over at once the next time.</li>
+<li><strong>Pipelines.</strong> The driver's pipelines are made on as many workers as in the game: first those earlier runs took long over, then the
+slowest in the players' logs, then every other compute program's. The mesh programs' others are left to play. It stops when memory is short,
+or after 500 MB. They are held in memory, as the console's driver keeps none between runs, so the game has to start in the same process:
+<code>mkwvk_init</code> takes the device that is there.</li>
+</ol>
+<h2 id="4-draws">4. Draws</h2>
+<p><code>d3d_draw.cpp</code> takes each draw and dispatch: its targets, its program and pipeline, its tables of views, its geometry. A
+draw that cannot be drawn is left out and counted by its reason; the log's five-second line says how many.</p>
+<h3 id="41-what-a-draw-copies">4.1 What a draw copies</h3>
+<p>Constant buffers are copied into the upload ring, only the part the shader reads, once for the draws of a list that share
+it (<code>RX_D3D12_CBUF_DEDUP</code>). Geometry is read where the game put it, unless it must be copied.</p>
+<h3 id="42-what-a-draw-looks-up">4.2 What a draw looks up</h3>
+<p>A texture's or a sampler's registration is remembered by each thread while its version stays, so that a draw takes no lock
+(<code>d3d_bank.cpp</code>).</p>
+<h3 id="43-what-a-draw-sets-again">4.3 What a draw sets again</h3>
+<p>Views are made once in a heap of the CPU's and copied into the table of each draw that wants them (<code>RX_D3D12_VIEW_CACHE</code>).</p>
+<h2 id="5-the-games-memory">5. The game's memory</h2>
+<p>The game's memory pools are opened in place, so that the GPU reads the same bytes as the CPU (<code>d3d_memory.cpp</code>). Where a
+driver cannot, the pools are copies in video memory, kept in step by the pages the CPU wrote
+(<code>RX_D3D12_COPY_POOLS</code>). Storage a shader writes often is worked on in video memory, in its home, and goes back later.</p>
+<h3 id="51-the-way-back">5.1 The way back</h3>
+<p>What the GPU wrote in a home goes back to the game's memory at the end of a list, only the bytes that changed
+(<code>shaders/back_diff.comp</code>). <code>RX_D3D12_WHOLE_BACK=1</code> sends it all.</p>
+<h3 id="52-vram-mirrors">5.2 VRAM mirrors</h3>
+<p>Memory the shaders only read has a second copy in the GPU upload heap, which the CPU keeps in step
+(<code>RX_D3D12_MIRRORS</code>, <code>RX_D3D12_MIRROR_MB</code>). A page the GPU writes is read from its pool again.</p>
+<h2 id="6-sync">6. Sync</h2>
+<p>Each list ends with a fence value, and the CPU learns from it what the GPU has done. A thread of its own records the lists
+(<code>d3d_recorder.cpp</code>, <code>RX_D3D12_RECORDER</code>). A draw after a copy begins a new list (<code>RX_D3D12_NO_COPY_SPLIT</code>), since drivers
+faulted there. <code>RX_D3D12_SERIAL=1</code> puts a barrier after everything, to tell a missing one from another fault.</p>
+<h2 id="7-mesh-draws">7. Mesh draws</h2>
+<p>Task and mesh stages run as compute programs that write records and indirect arguments, and an ordinary draw follows. This
+is the way on every GPU, so it does not need mesh shaders of the hardware.</p>
+<p>The game draws a culled list's depth first, then its colour where that depth is. While the colour draw is left out, so is the
+depth (<code>d3d_mesh_lists.h</code>): depth with no colour comes out white. The log names each mesh program left out, and why.</p>
+<h3 id="72-mesh-batches">7.2 Mesh batches</h3>
+<p>Mesh draws in a row that write no memory are taken together, <code>RX_D3D12_MESH_BATCH</code> at most, with one barrier between the
+steps for all of them.</p>
+<h2 id="8-textures">8. Textures</h2>
+<p>A render target is one texture for each description at an address; a sampled texture is the render target there, or one of
+its own, uploaded from the game's memory (<code>d3d_texture.cpp</code>).</p>
+<h3 id="81-texture-budget">8.1 Texture budget</h3>
+<p>Sampled textures are held to <code>RX_D3D12_TEXTURE_BUDGET_MB</code>; past it those unused longest go. With <code>RX_D3D12_HARD_LIMIT_MB</code>
+the whole process is held to a limit: nearing it, what can be made again is let go in three steps.
+A sampled 2D texture of 32 MB and more whose storage is all zero is held small then, until something is written there
+(<code>zero_size</code>, <code>tex_whole</code>).</p>
+<h3 id="82-a-depth-target-a-draw-samples">8.2 A depth target a draw samples</h3>
+<p>A draw that samples the depth target it tests against has it bound read-only, with a pipeline that does not write it.</p>
+<h3 id="83-astc-on-the-gpu">8.3 ASTC on the GPU</h3>
+<p>ASTC textures are decoded to RGBA8 by a compute pass, or on the CPU with <code>RX_D3D12_ASTC_CPU=1</code>.</p>
+<h3 id="84-dead-render-targets">8.4 Dead render targets</h3>
+<p>The game makes its targets anew in memory it uses again. One that was drawn over is let go, and its resource is kept for
+the next of the same shape (<code>RX_D3D12_TARGET_POOL_MB</code>).</p>
+<h3 id="86-a-fragments-depth">8.6 A fragment's depth</h3>
+<p>On Intel's GPUs a pixel shader reads its own depth, at some pixels, one float past the one its depth test stored. It is read
+one float nearer there (<code>RX_D3D12_FRAGZ_NUDGE</code>).</p>
+<h3 id="87-textures-memory">8.7 Textures' memory</h3>
+<p>Textures up to 8 MB share heaps (<code>RX_D3D12_TEX_HEAPS</code>), and a heap that is mostly empty is emptied into the others.</p>
+<h3 id="88-a-render-targets-levels">8.8 A render target's levels</h3>
+<p>A target is taken again only for a texture with the same number of levels, or its last levels would be missing.</p>
+<h3 id="89-integers-stored-into-another-format">8.9 Integers stored into another format</h3>
+<p>The game's compute passes store packed colours as 32-bit integers into images of other formats: RGB9E5 bits over the scene's R11G11B10F
+target, the gameplay upscaler's input, and an RGBA8 image. A device with relaxed format casting views the target as R32_UINT
+(<code>target_for</code>). The Xbox's driver casts nothing, and there both stores were left out: the upscale stand-in read the scene itself as the
+encoded input and squared it, so dark parts went darker and bright ones far too bright, in every frame of play.</p>
+<p>Without casting, an R32_UINT image beside the target takes the stores (<code>gpu/d3d12/d3d_int_image.h</code>). It gets the target's texels first,
+and its integers go into the target, through a buffer, at the first use after the op that stored them (<code>ints_settle</code>, <code>ops_done</code>).
+RGB9E5 ones go into an R9G9B9E5_SHAREDEXP image as well, which is what a pass that samples them as RGB9E5 is given. The images go with
+the target and up to 8 sets are kept for the next of the same size. Only a target's first level, of one layer, is taken.
+<code>RX_D3D12_NO_CASTING=1</code> runs this path on a PC; <code>xbox/app/test/test_renderer.cpp</code> stores and samples both formats through it.</p>
+<p>That driver also names no format it loads from a typed UAV but the 32-bit ones, not even those Direct3D promises with the capability it
+reports. Its word is not taken for the others then (<code>uav_support</code>): R16G16F images that are both read and stored were left out by it.</p>
+<h3 id="810-the-upscales-own-passes">8.10 The upscale's own passes</h3>
+<p>At a fixed Render resolution of 50 to 67 % the gameplay upscale is drawn by AMD FSR 1's edge-following pass (EASU, <code>d3d_upscale.cpp</code>,
+the Vulkan back end's <code>fixed_share_upscale.comp</code>; <code>RX_VK_FIXED_SHARE_EASU=0</code>: the stand-in). The Sharpness row is AMD's RCAS over
+the scene before the HUD, whatever drew the upscale (<code>sharpen.comp</code>, without the depth's part). It reads a copy of the picture,
+4 bytes a pixel, which goes when the row is 0.</p>
+<h2 id="9-upscaling">9. Upscaling</h2>
+<p><code>d3d_temporal.cpp</code> gives an upscaler the scene's colour, depth and camera motion, and draws the game's upscale with one of two:</p>
+<ul>
+<li><strong>AMD FSR 3.1</strong> (<code>d3d_fsr3.cpp</code>; the Upscaler row, the launcher's Upscaler row or <code>RX_VK_FSR=1</code>): AMD's own seven passes, the same
+SPIR-V the Vulkan back end runs, translated to DXIL. Its images take about 37 MB for 854x480 to 1280x720. The passes are made on a
+thread of their own the first time, then tried on a small made-up picture that is read back: only when it is right do they draw the
+game. A driver they do not work on keeps the stand-in, and the log says <code>AMD FSR 3.1 does not run here</code>.</li>
+<li><strong>Intel XeSS</strong> (<code>d3d_xess.cpp</code>), where its library is: a PC.</li>
+</ul>
+<p><strong>Frame generation</strong> (<code>d3d_framegen.cpp</code>; the Frame generation row, the launcher's, or <code>RX_VK_FSR_FG=1</code>) is AMD FSR 3.1's frame
+interpolation and optical flow (<code>d3d_fsr3fi.cpp</code>), one made frame half way between each two of the game's:</p>
+<ul>
+<li>It takes the depth and motion of FSR 3.1's upscale, so that upscaler runs with it. The passes are made and tried as the upscaler's are: a
+pattern that moves 8 pixels has to come out 4 pixels on. Its images take about 28 MB at 1280x720, the HUD's about 35 MB.</li>
+<li>What is interpolated is the picture before the HUD, kept as the upscale leaves it. The HUD goes over the made frame as it is, with the
+Vulkan back end's <code>fg_hud</code> passes. Where that picture is not there, the one presented is interpolated and what stands still is kept.</li>
+<li>Both frames are presented with a sync interval that shares the game's frame between them (<code>framegen_pace</code>). A frame's time is the game's own on the CPU or the GPU's, the longer (<code>framegen_work</code>): a wait in a present does not say which of the GPU and the screen it is for. It is off below 1.75 refreshes a
+game frame, while a menu is open and where the picture is not RGBA8. The log says why as it changes: <code>frame generation: none now (...)</code>.</li>
+</ul>
+<p><code>RX_D3D12_FRAMEGEN_STILL=1</code> runs all of it over a still scene with no game, and <code>RX_D3D12_PASS_SYNC=1</code> names each pass and waits for it.</p>
+<p>Things that move by themselves have no motion of their own here, so they can leave a trail. Otherwise, and until an upscaler is ready,
+AMD FSR 1 or a plain pass (8.10) stands in for the game's own network. XeSS Frame Generation and XeLL are in <code>d3d_xefg.cpp</code> and <code>d3d_xell.cpp</code>.</p>
+<h2 id="10-the-window">10. The window</h2>
+<p>A flip-model swapchain, the picture copied into it, and the shots the control bridge asks for (<code>d3d_present.cpp</code>).</p>
+<h2 id="11-finding-a-fault">11. Finding a fault</h2>
+<ul>
+<li><strong>What is on:</strong> the log's <code>switches set</code> lines name every switch of the run.</li>
+<li><strong>A lost device:</strong> <code>RX_D3D12_CRUMBS</code> names the draw or dispatch the GPU stopped in. With <code>RX_D3D12_SKIP_HUNG=1</code> the next
+runs of the same build leave that program out. One that was only slow, or the longest in the driver's compiler as the
+memory ran out, is tried a second time first (<code>d3d_crumbs.cpp</code>). <code>RX_D3D12_LEAVE_OUT</code> names those no build is to try: the
+console's driver stops in one of them every time, and never finishes the other, which takes some 600 MB. A pipeline the
+driver stopped in while there was memory left is kept out of every later build too, as long as its shaders' bytes and the
+driver are the same (<code>d3d12_stopped_shaders.txt</code>): each update lost the device once more on it.</li>
+<li><strong>No memory:</strong> a C++ allocation the system refuses is asked for again for 5 seconds, one second inside a translation, which is
+tried again later (<code>d3d_retry.h</code>). Mesa's conversion and the driver's compiler are started once there is room for them.</li>
+<li><strong>An update that keeps the program cache:</strong> a changed line of a stamped file (<code>build.py</code> <code>STAMPED</code>) that cannot alter a shader ends
+in <code>// stamp: &lt;the line before&gt;</code>, and the stamp reads that. A new stamp has every console make all its shaders again.</li>
+<li><strong>DRED</strong>, Direct3D's own record of a lost device: the page faults in every run, the breadcrumbs too in the run after a
+loss (<code>RX_D3D12_DRED</code>). The console's driver has no breadcrumbs.</li>
+<li><strong>The debug layer:</strong> <code>RX_D3D12_DEBUG=1</code>, 2 with GPU-based validation, 3 with that for one frame.</li>
+<li><strong>One frame's draws:</strong> <code>RX_D3D12_LOG_DRAWS=&lt;frame&gt;</code>, with <code>RX_D3D12_PIX</code> or <code>RX_D3D12_RENDERDOC</code> a capture of it.</li>
+</ul>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/d3d12.md'>docs/d3d12.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/docs/d3d12.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../xbox/'><small>Before</small>The Xbox side</a><a class='next' href='../d3d12-memory/'><small>Next</small>Direct3D 12: memory and visibility</a></nav></div>
+</main>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#1-the-seam'>1. The seam</a></li><li><a href='#2-the-replay'>2. The replay</a></li><li><a href='#3-shaders-and-pipelines'>3. Shaders and pipelines</a></li><li><a href='#4-draws'>4. Draws</a></li><li><a href='#5-the-games-memory'>5. The game's memory</a></li><li><a href='#6-sync'>6. Sync</a></li><li><a href='#7-mesh-draws'>7. Mesh draws</a></li><li><a href='#8-textures'>8. Textures</a></li><li><a href='#9-upscaling'>9. Upscaling</a></li><li><a href='#10-the-window'>10. The window</a></li><li><a href='#11-finding-a-fault'>11. Finding a fault</a></li></ul></nav>
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>

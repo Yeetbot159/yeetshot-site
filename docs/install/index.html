@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install guide · YeetShot docs</title>
+<meta name="description" content="From the download to the title screen, in five steps.">
+<meta property="og:title" content="Install guide · YeetShot docs">
+<meta property="og:description" content="From the download to the title screen, in five steps.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/install/'><meta property='og:url' content='https://docs.yeetshot.com/install/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/' aria-current=page>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/'>Updates and saves</a></li><li><a href='../troubleshooting/'>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/'>The Xbox side</a></li><li><a href='../d3d12/'>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>Install guide</h1><p class='lead'>From the download to the title screen, in five steps.</p><h2 id="what-you-need">What you need</h2>
+<ul>
+<li>An <strong>Xbox Series X or Series S in Developer Mode</strong> (Microsoft's &quot;Dev Mode Activation&quot; app). An Xbox One is not supported.</li>
+<li>A PC or phone on the same network as the console.</li>
+<li>The <code>romfs</code> and <code>exefs</code> folders extracted from <strong>your own copy of the game</strong>: program <code>0400486024DEC000</code>, update <code>v131072</code>,
+build <code>e0f3ccfa</code>. Another version will not build.</li>
+<li>A <strong>USB drive formatted as NTFS</strong> that holds those folders. A first build needs about <strong>4.6 GB free</strong>, a later one about 3.6 GB.
+Optimise ROMFS makes a second copy of <code>romfs</code>, so it needs that folder's size as well. The app checks both before it starts.</li>
+</ul>
+<h2 id="1-install-the-app">1. Install the app</h2>
+<ol>
+<li>In <strong>Dev Home</strong>, turn on <strong>Remote Access</strong>. It shows the address of the console's Device Portal, <code>https://&lt;console ip&gt;:11443</code>.</li>
+<li>Open that address in the browser of your PC or phone. The browser warns about the certificate: it is the console's own.</li>
+<li>Choose <strong>Add</strong>, pick <code>Longshot.msix</code>, and install it. There is nothing else to add.</li>
+<li>Back in Dev Home, select <strong>YeetShot</strong>, press <strong>View</strong>, choose <strong>View details</strong>, and set <strong>App type</strong> to <strong>Game</strong>.</li>
+</ol>
+<div class='warn' role='note'><p><strong class='tag'>Warning</strong></p><p><strong>Do not skip step 4.</strong> As an &quot;App&quot; YeetShot gets about 1 GB of memory, and the build and the game stop without a clear reason.
+As a &quot;Game&quot; it gets about 5 GB. From 4.0.46 on, the launcher tells you when it is set wrong.</p>
+</div>
+<h2 id="2-put-your-game-files-on-the-drive">2. Put your game files on the drive</h2>
+<pre><code>&lt;USB drive&gt;\
+  Longshot\
+    game\
+      romfs\      Pack\ZsDic.pack.zs, System\Resource\, ... : the whole folder
+      exefs\      must hold the file &quot;main&quot;
+</code></pre>
+<p>The app also finds <code>romfs</code> and <code>exefs</code> folders elsewhere near the top of a drive. Plug the drive in and start YeetShot: the <strong>ROMFS
+folder</strong> and <strong>ExeFS folder</strong> rows show what it found. A <code>romfs</code> that lacks something says &quot;incomplete&quot;, and which file.</p>
+<h2 id="3-optimise-romfs">3. Optimise ROMFS</h2>
+<p>Recommended on both consoles, because of the 5 GB. Press <strong>A</strong> on <strong>Optimise ROMFS</strong>. It makes a smaller copy of your <code>romfs</code> in
+<code>Longshot\game\romfs-optimised</code> and selects it. <strong>Your original folder is not changed.</strong> The copy has:</p>
+<ul>
+<li>textures up to five steps smaller, each step half as wide and half as high, and smaller pictures for the menus,</li>
+<li>models with one level of detail,</li>
+<li>smaller memory areas for the game, and a size table that matches the smaller files.</li>
+</ul>
+<p>The picture is softer, and that is the price of fitting. Always start from your original folder, not from an optimised copy. If your
+copy comes from a version before 4.0.43, make it again: those had a blocky title logo.</p>
+<h2 id="4-build">4. Build</h2>
+<p>Press <strong>A</strong> on <strong>Build</strong>. The console compiles the game from your files. The first time takes 20 minutes to 2 hours, and the row shows
+about how long is left.</p>
+<ul>
+<li><strong>Keep YeetShot on the screen.</strong> The console pauses the build when you leave the app, and may close it.</li>
+<li><strong>To stop it, press A on Build twice</strong> (4.0.46). What is compiled is kept, and the next Build goes on from there.</li>
+<li>A later build compiles only what changed.</li>
+</ul>
+<h2 id="5-play">5. Play</h2>
+<p>Press <strong>A</strong> on <strong>Play</strong>. The first start can take several minutes with sound and no picture while the shaders are made.</p>
+<p>In the game, press <strong>View and Menu together</strong> (Select and Start) for the game's own menu: graphics, controls, language, mods and the FPS
+counter. Not every graphics row does something with Direct3D 12.</p>
+<p>The short version of this guide is <a href="../install/"><code>docs/user/xbox-install.md</code></a>.</p>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/README.md'>README.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/README.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../status/'><small>Before</small>Where it stands</a><a class='next' href='../launcher/'><small>Next</small>The launcher</a></nav></div>
+</main>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#what-you-need'>What you need</a></li><li><a href='#1-install-the-app'>1. Install the app</a></li><li><a href='#2-put-your-game-files-on-the-drive'>2. Put your game files on the drive</a></li><li><a href='#3-optimise-romfs'>3. Optimise ROMFS</a></li><li><a href='#4-build'>4. Build</a></li><li><a href='#5-play'>5. Play</a></li></ul></nav>
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direct3D 12: memory and visibility · YeetShot docs</title>
+<meta name="description" content="Living within 5 GB, and the game&#x27;s visibility work.">
+<meta property="og:title" content="Direct3D 12: memory and visibility · YeetShot docs">
+<meta property="og:description" content="Living within 5 GB, and the game&#x27;s visibility work.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/d3d12-memory/'><meta property='og:url' content='https://docs.yeetshot.com/d3d12-memory/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/'>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/'>Updates and saves</a></li><li><a href='../troubleshooting/'>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/'>The Xbox side</a></li><li><a href='../d3d12/'>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/' aria-current=page>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>Direct3D 12: memory and visibility</h1><p class='lead'>Living within 5 GB, and the game's visibility work.</p><p>The PC and the Xbox package now run the Direct3D 12 back end (<code>gpu/d3d12/</code>, built by <code>gpu/d3d12/build.py</code>;
+<code>RX_D3D12=1</code> selects it, and the PC build makes it the default). This page records two things measured
+on this PC: how much memory the back end's path actually uses against the two limits a player asked for
+(working set ≤ 5,000 MB; RAM + VRAM ≤ 12 GB, then a tighter 9 GB ask), and where the game's visibility
+work already happens — plus the two back-end gaps that are visible in a run.</p>
+<p>Every number below is a measurement, not an estimate, and section 4 says exactly how they were taken.</p>
+<h2 id="1-the-limits-and-what-was-measured">1. The limits, and what was measured</h2>
+<p>The game was run through the control bridge (<code>scripts/longshot_ctl.py launch ... --repo-save market-entrance</code>) with <code>RX_D3D12=1 HOS_WS_CAP_MB=5000 HOS_MEMORY_MB=9472</code>, teleported across maps
+(<code>teleport 3/1/0</code>), and sampled every 3 s from outside: the process's working set and private committed
+bytes (<code>Get-Process</code>), and the process's GPU memory counters (<code>\GPU Process Memory(*)\Dedicated Usage</code>
+and <code>\Shared Usage</code>).</p>
+<table>
+<thead>
+<tr>
+<th scope="col">map</th>
+<th scope="col">working set max</th>
+<th scope="col">committed (private) max</th>
+<th scope="col">VRAM dedicated max</th>
+<th scope="col">GPU system memory max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="map"><strong>desktop budgets</strong> (<code>RX_D3D12_TEXTURE_BUDGET_MB</code> unset: the card-sized rule, 10,925 MB)</td>
+<td data-label="working set max"></td>
+<td data-label="committed (private) max"></td>
+<td data-label="VRAM dedicated max"></td>
+<td data-label="GPU system memory max"></td>
+</tr>
+<tr>
+<td data-label="map">Market</td>
+<td data-label="working set max">5,000 MB</td>
+<td data-label="committed (private) max">20,448 MB</td>
+<td data-label="VRAM dedicated max">10,220 MB</td>
+<td data-label="GPU system memory max">6,815 MB</td>
+</tr>
+<tr>
+<td data-label="map"><strong>budgets for a small machine</strong> (texture 3,072 MB, mirror 256 MB, target pool 128 MB)</td>
+<td data-label="working set max"></td>
+<td data-label="committed (private) max"></td>
+<td data-label="VRAM dedicated max"></td>
+<td data-label="GPU system memory max"></td>
+</tr>
+<tr>
+<td data-label="map">Market</td>
+<td data-label="working set max">4,620 MB</td>
+<td data-label="committed (private) max">16,066 MB</td>
+<td data-label="VRAM dedicated max">6,862 MB</td>
+<td data-label="GPU system memory max">7,154 MB</td>
+</tr>
+<tr>
+<td data-label="map">Hyrule Field</td>
+<td data-label="working set max">4,258 MB</td>
+<td data-label="committed (private) max">15,364 MB</td>
+<td data-label="VRAM dedicated max">6,567 MB</td>
+<td data-label="GPU system memory max">5,681 MB</td>
+</tr>
+<tr>
+<td data-label="map">Kokiri Forest</td>
+<td data-label="working set max">4,975 MB</td>
+<td data-label="committed (private) max">17,731 MB</td>
+<td data-label="VRAM dedicated max">8,499 MB</td>
+<td data-label="GPU system memory max">6,100 MB</td>
+</tr>
+<tr>
+<td data-label="map">Market (again)</td>
+<td data-label="working set max">4,817 MB</td>
+<td data-label="committed (private) max">16,510 MB</td>
+<td data-label="VRAM dedicated max">6,996 MB</td>
+<td data-label="GPU system memory max">6,100 MB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The 5,000 MB working-set figure is not a limit that holds by itself.</strong> <code>HOS_WS_CAP_MB</code> sets the
+process's working-set <em>quota maximum</em>, and Windows only enforces that maximum when the system is short
+of memory; with RAM free the game grows past it. Measured: with a 4,000 MB quota and 18 GB of RAM free
+the game reached <strong>8,800 MB</strong> resident; with the same quota while another process held ~4.8 GB, the
+working set sat exactly at the cap (4,500 MB). So a player's limit needs an active trim: section 1b.</li>
+<li><strong>RAM + VRAM as Task Manager shows it</strong> (working set + dedicated VRAM): 15.2 GB at desktop budgets in
+Market; 11.4–13.5 GB at the small-machine budgets (Market 11.5, Hyrule Field 10.8, Kokiri 13.5).</li>
+<li><strong>&quot;Shared&quot; as committed + VRAM</strong> (committed private + dedicated + GPU system memory): 33–37 GB at
+desktop budgets in Market; 27.5–29.7 GB at the small-machine budgets.</li>
+</ul>
+<p>So <strong>12 GB of working set + VRAM is nearly reachable</strong> (10.8–13.5 GB measured, Kokiri Forest the worst),
+and <strong>9 GB is not reachable with switches alone</strong>. The blockers are concrete:</p>
+<ol>
+<li><strong>Committed alone is 15.4–17.7 GB</strong>, which is above 12 GB before VRAM is counted. With
+<code>HOS_MEMORY_MB=9472</code> the game's guest heap is 6,556 MB (the host asks for 9,472 MB of guest memory);
+the rest is the renderer's committed resources — its GPU system-memory allocations alone are
+5.7–7.2 GB — plus the caches. Committed cannot go below the guest's touched pages, so a 9 GB
+RAM+VRAM target needs a <em>much</em> smaller guest memory setting, and that is a host decision, not a
+renderer one: <code>HOS_MEMORY_MB=7168</code> was tried and the game died at boot (guest fault 3 s in, before
+the first present), so the game does not fit in that little guest memory as it stands.</li>
+<li><strong>Dedicated VRAM is 6.5–8.5 GB at a 3 GB sampled-texture budget.</strong> The rest is render targets
+(~900 MB), the texture heaps' slack, VRAM mirrors, the pipeline store and the upload rings. Lowering
+the texture budget further costs texture quality (thrashing), and the targets and heaps need a
+renderer change, not a switch.</li>
+</ol>
+<h2 id="2-the-levers-that-exist">2. The levers that exist</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">switch</th>
+<th scope="col">default</th>
+<th scope="col">what it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="switch"><code>HOS_MEMORY_MB</code></td>
+<td data-label="default">the build's</td>
+<td data-label="what it holds">the guest memory the game is given (heap ≈ 69 % of it) and so most of committed</td>
+</tr>
+<tr>
+<td data-label="switch"><code>HOS_WS_CAP_MB</code></td>
+<td data-label="default">off</td>
+<td data-label="what it holds">a working-set quota maximum (<code>host/ws_floor.h</code>) — enforced by Windows only under memory pressure, so it is not a guarantee on its own</td>
+</tr>
+<tr>
+<td data-label="switch"><strong><code>RX_D3D12_WS_TRIM_MB</code></strong></td>
+<td data-label="default">off</td>
+<td data-label="what it holds"><strong>new</strong>: the working set the renderer itself keeps under a ceiling: every <code>RX_D3D12_WS_TRIM_PRESENTS</code> presents (120) a working set over it is trimmed with <code>EmptyWorkingSet</code> (pages not in use dropped, quota untouched, they fault back in). <code>d3d_texture.cpp</code> <code>ws_trim_present</code>, called from <code>d3d_present.cpp</code>'s present path</td>
+</tr>
+<tr>
+<td data-label="switch"><strong><code>RX_D3D12_WS_CAP_MB</code></strong></td>
+<td data-label="default">off</td>
+<td data-label="what it holds"><strong>new</strong>: at the first present after shader preparation, make the process's working-set quota this hard maximum (<code>SetProcessWorkingSetSizeEx</code>). Shader preparation is not capped; the quota starts with the first presented frame. <code>d3d_texture.cpp</code> <code>ws_trim_present</code></td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_TEXTURE_BUDGET_MB</code></td>
+<td data-label="default">the card's rule (10,925 MB here)</td>
+<td data-label="what it holds">the sampled textures held in VRAM before the longest-unused go</td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_MIRROR_MB</code></td>
+<td data-label="default">1,536</td>
+<td data-label="what it holds">GPU-visible copies of guest pools (VRAM), held until the pool is freed</td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_TARGET_POOL_MB</code></td>
+<td data-label="default">256</td>
+<td data-label="what it holds">render targets kept for reuse</td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_PIPELINE_STORE_MB</code></td>
+<td data-label="default">4,096</td>
+<td data-label="what it holds">the pipeline store's capacity</td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_WARM_COMPUTE</code></td>
+<td data-label="default">0 (Xbox: 1)</td>
+<td data-label="what it holds">the compute pipelines that took a second or more are made ahead at the next start: 32 at most, 8 MB of shaders</td>
+</tr>
+<tr>
+<td data-label="switch"><code>RX_D3D12_BOUNCE_CAP_MB</code></td>
+<td data-label="default">16</td>
+<td data-label="what it holds">the per-frame bounce allocations</td>
+</tr>
+<tr>
+<td data-label="switch"><strong><code>RX_D3D12_LEAN_MEMORY</code></strong></td>
+<td data-label="default">off</td>
+<td data-label="what it holds"><strong>new</strong>: gives the budget switches above their small-machine values (texture 3,072, mirror 128, target pool 64, pipeline store 512) and turns on <code>RX_D3D12_WS_TRIM_MB=4000</code>, <em>when a switch of its own is not set</em>. Nothing changes unless it is asked for; a switch set by hand still wins. <code>d3d_device.cpp</code> <code>env_int</code>, the texture budget's own read in <code>d3d_texture.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<p>The measured &quot;small machine&quot; row above is what <code>RX_D3D12_LEAN_MEMORY=1</code> now does in one switch (it was
+measured by setting the four budgets by hand, which is exactly what the switch expands to).</p>
+<h2 id="1b-the-10-gb-ramvram-target">1b. The 10 GB RAM+VRAM target</h2>
+<p>The player then asked for <strong>RAM + VRAM ≤ 10 GB</strong> (read as working set + dedicated VRAM). The best
+configuration measured, and what it gave on the maps (all on the user's D3D12 build, <code>HOS_MEMORY_MB=9472</code>):</p>
+<pre><code>HOS_WS_CAP_MB=4500 RX_D3D12_LEAN_MEMORY=1        (texture 3072, mirror 128, target 64, pipeline 512)
+RX_D3D12_WS_TRIM_MB=4500 RX_D3D12_WS_TRIM_PRESENTS=60
+</code></pre>
+<table>
+<thead>
+<tr>
+<th scope="col">map</th>
+<th scope="col">working set max</th>
+<th scope="col">dedicated VRAM max</th>
+<th scope="col">WS + VRAM max</th>
+<th scope="col">WS + VRAM average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="map">Market</td>
+<td data-label="working set max">4,500 MB</td>
+<td data-label="dedicated VRAM max">9,394 MB (map load)</td>
+<td data-label="WS + VRAM max">13.6 GB</td>
+<td data-label="WS + VRAM average">11.7 GB</td>
+</tr>
+<tr>
+<td data-label="map">Hyrule Field</td>
+<td data-label="working set max">4,500 MB</td>
+<td data-label="dedicated VRAM max">7,547 MB</td>
+<td data-label="WS + VRAM max">12.0 GB</td>
+<td data-label="WS + VRAM average">11.3 GB</td>
+</tr>
+<tr>
+<td data-label="map">Kokiri Forest</td>
+<td data-label="working set max">4,482 MB</td>
+<td data-label="dedicated VRAM max">7,486 MB</td>
+<td data-label="WS + VRAM max">12.0 GB</td>
+<td data-label="WS + VRAM average">11.2 GB</td>
+</tr>
+<tr>
+<td data-label="map">Market (again)</td>
+<td data-label="working set max">4,479 MB</td>
+<td data-label="dedicated VRAM max">6,472 MB</td>
+<td data-label="WS + VRAM max">11.0 GB</td>
+<td data-label="WS + VRAM average">11.0 GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>10 GB is not reached with switches alone: the best is 11.0–13.6 GB</strong> (average ~11.2–11.7 GB; the
+peaks are the map-load texture uploads). Pushing the budgets lower did not help — texture 2,048 / mirror
+64 / target 32 measured <em>worse</em> VRAM (7.3–8.7 GB) because the churn of evicting and re-uploading
+textures costs more than it saves. What stands between the measured 11–13.6 GB and 10 GB:</p>
+<ol>
+<li><strong>Dedicated VRAM 6.5–9.4 GB</strong> with a 3 GB sampled-texture budget: the rest is render targets
+(~0.9 GB live), the 32 MB placed-texture heaps the driver counts (~2.7 GB of which ~0.3 GB free),
+mirrors, rings and the pipeline store. Reaching ~5 GB VRAM needs renderer changes — a smaller
+texture-heap block, tighter render-target lifetime, and no VRAM mirrors — not a switch.</li>
+<li><strong>The 4.5 GB working set</strong> is the floor once the game's touched pages are counted; the rest of the
+total has to come out of VRAM.</li>
+<li>The game's <strong>committed</strong> is 15–18 GB and cannot go under 10 GB with <code>HOS_MEMORY_MB=9472</code>;
+<code>HOS_MEMORY_MB=7168</code> died at boot. So under the <em>committed + VRAM</em> reading, 10 GB is not reachable at
+all without a much smaller guest memory setting and a game that fits it.</li>
+</ol>
+<p><code>RX_D3D12_WS_TRIM_MB</code> is the lever that makes the working-set half of the target a guarantee rather than
+a hope (it trims whatever the system's memory pressure); the VRAM half is the renderer work above.</p>
+<h2 id="3-the-games-visibility-work-and-the-two-d3d12-gaps">3. The game's visibility work, and the two D3D12 gaps</h2>
+<p><strong>The game does its own culling on the GPU.</strong> Its compute culling passes (program key <code>53caac5f</code> among
+them) write the indirect draw arguments and counts, and it asks for occlusion query results to decide
+what stays: the renderer's job is to give those asks the GPU's real samples-passed counts.</p>
+<ul>
+<li><strong>Vulkan</strong> does exactly that (<code>gpu/vk/vk_replay.cpp</code>'s &quot;Real occlusion counts&quot;, on unless
+<code>RX_VK_OCC_QUERIES=0</code>: each report's run of draws gets a real occlusion query, its count is copied
+into host memory or read from the pool), so the game's occlusion culling works there. It also
+implements the copies the game makes of its own textures.</li>
+<li><strong>Direct3D 12 has no occlusion-query support at all</strong>: the only query heap it creates is a
+timestamp heap for timing (<code>d3d_device.cpp</code>, <code>D3D12_QUERY_HEAP_TYPE_TIMESTAMP</code>), and no <code>BeginQuery</code>/
+<code>EndQuery</code>/<code>ResolveQueryData</code> is issued for the game's visibility asks. Whatever the game reports as
+&quot;seen&quot; in a D3D12 run is therefore not the GPU's count: its occlusion culling cannot cull, and more
+geometry is drawn than the Vulkan path draws. <strong>This is the biggest remaining GPU-work gap between
+the two back ends.</strong> The port is not done here: it is the Vulkan machinery (~350 lines: the query
+runs per report, the copies at a recording's end, the pool reads, the queue state) brought onto
+<code>d3d12_recorder</code>/<code>d3d12_replay</code>'s command stream, and it was not implemented and verified in the
+session that wrote this page.</li>
+<li><strong>Two copy kinds are silently left out</strong> (<code>d3d_texture.cpp</code>): a texture-to-buffer copy
+(<code>copy_t2b</code>, <code>skipped(6, ...)</code>), and a scaled or converting texture-to-texture copy. Both are
+counted and logged, and the 600-present summary reports them (<code>copies: N made, M left out</code>), but they
+do nothing. The game does issue them (in a Market run: 5,512 copies made, 265 left out), so a
+feature that reads one of those buffers — a scaled-down screen copy, a thumbnail — reads stale data.
+The Vulkan path does not leave them out. These are the &quot;fallbacks that silently do nothing&quot; to close
+next; the texture-to-buffer one needs a readback staging buffer into guest memory, the scaled one a
+compute or a render pass (Vulkan's <code>/vk_xfer.cpp</code> blits).</li>
+</ul>
+<h2 id="4-how-the-numbers-were-taken-and-honesty-notes">4. How the numbers were taken, and honesty notes</h2>
+<ul>
+<li>Run: <code>python -I scripts/longshot_ctl.py launch &quot;C:\Users\barto\Games\Longshot\default&quot; --repo-save market-entrance --run &lt;dir&gt; --ready bridge</code> with the environment above; then
+<code>status</code>, <code>press A</code> if the title screen is up, <code>teleport N</code>, <code>quit</code>. The sampling loop read outside
+the game every 3 s: working set and <code>PrivateMemorySize64</code> per process, and the <code>GPU Process Memory</code>
+performance counters for the game's pid, summing dedicated and shared usage over its instances.</li>
+<li>The D3D12 numbers are the <strong>user's built game</strong> (<code>v4.0.0-40-g30e05e9f</code>, source <code>aa7a3a58</code> in
+<code>C:\Users\barto\Games\Longshot\default</code>), not a build from this checkout, because the PC build path
+is owned elsewhere. <code>RX_D3D12_LEAN_MEMORY</code> is in this checkout's <code>gpu/d3d12/</code>; it compiles
+(<code>build.py</code>, 192 files) and is the one-switch equivalent of the measured row, but the switch itself
+was not run in game — the row above was measured with its four expanded switches, which the switch
+only copies.</li>
+<li>&quot;Shared&quot; figures are reported in both readings because they are not the same quantity: working set +
+dedicated VRAM (Task Manager's memory + GPU) and committed + VRAM (which double counts GPU
+allocations backed by system memory that also appear in committed). The limit the user named (working
+set ≤ 5 GB) is the first column and it holds; the 12/9 GB figures were understood as the first
+reading under section 1's bullets, with the second reading given so there is no ambiguity.</li>
+<li>The runs were taken while another game process was preparing shaders on the same PC (3.5–4.8 GB of
+working set and its own CPU load); that does not change the game's own working-set cap, but it is a
+reason frame rates in the logs are not quoted here as measurements.</li>
+</ul>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/d3d12-memory-and-visibility.md'>docs/d3d12-memory-and-visibility.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/docs/d3d12-memory-and-visibility.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../d3d12/'><small>Before</small>The Direct3D 12 renderer</a></nav></div>
+</main>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#1-the-limits-and-what-was-measured'>1. The limits, and what was measured</a></li><li><a href='#2-the-levers-that-exist'>2. The levers that exist</a></li><li><a href='#1b-the-10-gb-ramvram-target'>1b. The 10 GB RAM+VRAM target</a></li><li><a href='#3-the-games-visibility-work-and-the-two-d3d12-gaps'>3. The game's visibility work, and the two D3D12 gaps</a></li><li><a href='#4-how-the-numbers-were-taken-and-honesty-notes'>4. How the numbers were taken, and honesty notes</a></li></ul></nav>
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>

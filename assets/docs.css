@@ -1,0 +1,34 @@
+/* docs.yeetshot.com only: the page list, the text, and what is on the page */
+.docs .bar,.docs footer,.cols{max-width:84rem}
+.brand span{font-weight:400;color:var(--link)}
+.cols{margin:0 auto;padding:0 1rem;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:2.5rem;align-items:start}
+.docs main{max-width:none;margin:0;padding:1rem 0;min-width:0}
+.side,.onpage{display:block;position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:1.5rem 0}
+.side details{background:none;border:0;padding:0;margin:0}.side summary{display:none}
+.side h2,.onpage h2{margin:1.2rem 0 .3rem;font-size:.95rem;color:var(--quiet)}
+.side details>h2:first-of-type,.onpage h2{margin-top:0}
+.side ul,.onpage ul{list-style:none;margin:0;padding:0}
+.side a:not(.btn),.onpage a:not(.btn){display:block;padding:.35rem .7rem;border:0;border-left:3px solid var(--line);line-height:1.35}
+.side a:hover,.onpage a:hover{background:var(--card)}
+.side a[aria-current]{border-color:var(--link);background:var(--raised);font-weight:700}
+.onpage{display:none;font-size:.95rem}
+.docs main h1{margin-top:.8rem}.docs main>.lead{color:var(--quiet);margin-top:0}
+.docs main :is(h2,h3,h4,dt)[id]{scroll-margin-top:1rem}
+.docs main table{margin:1.2rem 0}
+.docs main pre code{padding:0;background:none;overflow-wrap:normal}
+.docs main li{margin:.3rem 0}
+.docs .cards h3{margin-top:0}.docs .cards a::after{content:"";position:absolute;inset:0}.docs .cards section{position:relative}
+.words dt{font-weight:800;font-size:1.15rem;margin-top:1.2rem}.words dd{margin:.1rem 0 0}
+.words :target,.words dt:target{color:var(--link)}
+.end{margin-top:3rem;border-top:1px solid var(--line)}
+.turn{gap:1rem;margin-top:1rem}
+.turn a:not(.btn){flex:1 1 12rem;padding:.8rem 1.1rem;border:2px solid var(--line);border-radius:.9rem;background:var(--card);font-weight:700}
+.turn a:not(.btn):hover{border-color:#7f9d53}
+.turn small{display:block;font-weight:400;color:var(--quiet)}.turn .next{text-align:right}
+@media (min-width:80rem){.cols:has(.onpage){grid-template-columns:15rem minmax(0,1fr) 14rem}.onpage{display:block}}
+@media (max-width:62rem){
+  .cols{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:static;max-height:none;padding:1rem 0 0}
+  .side details{background:var(--card);border:1px solid var(--line);padding:0 1rem}.side summary{display:block}.side summary::before{content:"\2630";margin-right:.6rem;color:var(--link)}
+}
+.docs .brand{font-size:1.15rem}

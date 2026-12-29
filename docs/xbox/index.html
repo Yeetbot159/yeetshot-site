@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Xbox side · YeetShot docs</title>
+<meta name="description" content="The app, the loader, the host layer, the probe and the logs.">
+<meta property="og:title" content="The Xbox side · YeetShot docs">
+<meta property="og:description" content="The app, the loader, the host layer, the probe and the logs.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
+<link rel="stylesheet" href="../assets/docs.css?v=a1e5fa4d">
+<link rel='canonical' href='https://docs.yeetshot.com/xbox/'><meta property='og:url' content='https://docs.yeetshot.com/xbox/'><meta property='og:image' content='https://docs.yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Docs</span></a><nav aria-label="Main"><a href="https://yeetshot.com/">Website</a><a href="https://yeetshot.com/releases/">Downloads</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
+<div class="cols">
+<nav class="side" aria-label="Documentation"><details open><summary>All pages</summary><h2>Play</h2><ul><li><a href='../status/'>Where it stands</a></li><li><a href='../install/'>Install guide</a></li><li><a href='../launcher/'>The launcher</a></li><li><a href='../updating/'>Updates and saves</a></li><li><a href='../troubleshooting/'>Fix a problem</a></li><li><a href='../glossary/'>Words explained</a></li></ul><h2>Understand</h2><ul><li><a href='../how-it-works/'>How it works</a></li><li><a href='../repository/'>What is in the repository</a></li></ul><h2>Develop</h2><ul><li><a href='../contributing/'>Contributing</a></li><li><a href='../building/'>Build from source</a></li><li><a href='../xbox/' aria-current=page>The Xbox side</a></li><li><a href='../d3d12/'>The Direct3D 12 renderer</a></li><li><a href='../d3d12-memory/'>Direct3D 12: memory and visibility</a></li></ul></details></nav>
+<main id="main">
+<h1>The Xbox side</h1><p class='lead'>The app, the loader, the host layer, the probe and the logs.</p><p>This page is for people who work on the Xbox side: how it is put together, what was measured, and what is open. To install and play,
+read the <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/README.md">main README</a> or the <a href="../install/">install guide</a>.</p>
+<p>Players have built the game on a Series S and a Series X, and reached the title screen, the menus, the opening movies and Kokiri Forest,
+where it stopped on 4.0.43 (issues 21 and 22). Nobody has reported the game played through. What is here:</p>
+<ul>
+<li><strong>The app</strong> (<code>xbox/app</code>), YeetShot on the console: it finds the game files on a USB drive, has a <strong>Series S</strong> and a <strong>Series X</strong> mode,
+builds the game on the console, and starts it with its sound, keyboard, clipboard and links. The releases carry the Direct3D 12
+renderer. A package with Vulkan over Mesa's Dozen can still be built, and has never been shown to draw on a console.</li>
+<li>The <strong>Xbox host layer</strong> (<code>host/uwp</code>) and the <strong>Xbox build</strong> of the game (<code>LONGSHOT_XBOX=1</code>): the game as a module
+that names no desktop DLL.</li>
+<li>The <strong>loader</strong> (<code>xbox/loader</code>) the app runs the module with, and the <strong>probe</strong> (<code>xbox/probe</code>) that measures what the
+console gives a UWP game.</li>
+</ul>
+<h2 id="the-rule-that-shapes-everything">The rule that shapes everything</h2>
+<p>The Xbox package never contains the game or anything made from it (CONTRIBUTING.md, &quot;The rule with no exceptions&quot;).
+An emulator's package ships without games; Longshot's game executable <em>is</em> made from the game, so it cannot ship at all.
+The plan is the emulators' arrangement taken one step further:</p>
+<ul>
+<li><strong>The package</strong> (<code>.msix</code>, downloadable, GPL) holds Longshot's host, its renderer (the Vulkan back end over Mesa's
+Dozen, or the native Direct3D 12 back end with Mesa's <code>spirv_to_dxil.dll</code> and Windows' <code>dxil.dll</code> signer beside it)
+and, always (unless <code>-NoTools</code>), the on-console build tools: no game.</li>
+<li><strong>The game module</strong> is built from the player's own copy of the game, on the console itself (below) or on their PC
+with the Longshot Builder, and kept on their USB drive. The app loads it from there with its own loader.</li>
+</ul>
+<h2 id="the-app-and-its-two-modes">The app and its two modes</h2>
+<p><code>Longshot.msix</code> (<code>xbox/app</code>, built by <code>xbox\app\build.ps1</code> and by CI, released on <code>xbox-v*</code> tags) opens on one screen, run
+with the controller (D-pad, A):</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Row</th>
+<th scope="col">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Row">Console</td>
+<td data-label="What it does">The model, from <code>GetGamingDeviceModelInformation</code>, and the memory the console gives the app</td>
+</tr>
+<tr>
+<td data-label="Row">Mode</td>
+<td data-label="What it does"><strong>Auto</strong> (the console's own), <strong>Series S</strong> or <strong>Series X</strong>; written at each start of the game to <code>settings\launcher.ini</code> in the app's LocalState, which the game reads over its own <code>settings\settings.toml</code> when it changed. So what you change in the game's menu is kept until you change the mode; <strong>Reset defaults</strong> makes the game take the mode's settings again</td>
+</tr>
+<tr>
+<td data-label="Row">Renderer</td>
+<td data-label="What it does"><strong>Vulkan + Dozen</strong> or <strong>D3D12</strong>; a package carrying only one renderer starts on it, and the row stays on what the package has</td>
+</tr>
+<tr>
+<td data-label="Row">ROMFS folder</td>
+<td data-label="What it does">Cycle through detected <code>romfs\</code> folders on removable storage, including <code>Longshot\game\romfs</code>; press A to rescan</td>
+</tr>
+<tr>
+<td data-label="Row">ExeFS folder</td>
+<td data-label="What it does">Independently cycle through detected <code>exefs\</code> folders containing <code>main</code>, including <code>Longshot\game\ExeFS</code></td>
+</tr>
+<tr>
+<td data-label="Row">Build storage</td>
+<td data-label="What it does"><strong>External (USB)</strong> = the ROMFS drive's <code>Longshot\game</code> / <code>Longshot\work</code> / <code>Longshot\cache</code>; <strong>Internal</strong> = the app's local storage (<code>LocalState\Longshot\...</code>) on the console's internal drive. Build writes the game folder, work folder and the builder's cache to the chosen storage</td>
+</tr>
+<tr>
+<td data-label="Row">Game language</td>
+<td data-label="What it does"><strong>As set in the game</strong> (nothing is written), or one of the game's 16 languages: <code>game_language=</code> in <code>launcher.ini</code>, from the next Play on</td>
+</tr>
+<tr>
+<td data-label="Row">Overlay</td>
+<td data-label="What it does"><strong>As set in the game</strong>, <strong>Off</strong>, <strong>FPS</strong>, or <strong>FPS, CPU, GPU, RAM, VRAM</strong>: <code>fps_counter=</code> and <code>fps_counter_load=</code> in <code>launcher.ini</code> (the mod <code>system/fps-counter</code>)</td>
+</tr>
+<tr>
+<td data-label="Row">Upscaler (GRAPHICS)</td>
+<td data-label="What it does"><strong>As set in the game</strong>, <strong>AMD FSR 1</strong> (<code>dlss=0</code>: the game's own row, which FSR 1 draws) or <strong>AMD FSR 3.1</strong> (<code>dlss=3</code>), which also uses the frames before: calmer edges and finer detail for about 40 MB and more GPU time. D3D12 only</td>
+</tr>
+<tr>
+<td data-label="Row">Frame generation (GRAPHICS)</td>
+<td data-label="What it does"><strong>As set in the game</strong>, <strong>Off</strong> (<code>frame_generation=0</code>) or <strong>On</strong> (<code>frame_generation=2</code>): AMD FSR 3.1 makes a frame between each two of the game's. Motion looks smoother; the game runs no faster and answers buttons a little later. About 65 MB more, and AMD FSR 3.1 is the upscaler with it. D3D12 only</td>
+</tr>
+<tr>
+<td data-label="Row">Optimise ROMFS</td>
+<td data-label="What it does">Makes a smaller copy of the selected ROMFS (<code>Longshot\game\romfs-optimised</code>) for the console's 5 GB, then selects it. A copy that was not finished is not offered, and the next run removes it</td>
+</tr>
+<tr>
+<td data-label="Row">Build</td>
+<td data-label="What it does">Compiles from the selected folders on-console into the chosen Build storage; estimates the build when its tools are unavailable</td>
+</tr>
+<tr>
+<td data-label="Row">Precompile</td>
+<td data-label="What it does">Makes the game's shaders and its slowest pipelines before you play, with a bar and the time left (<a href="../d3d12/#39-the-preparation">how</a>). The shaders stay in the app's <code>LocalState\cache</code> (up to about 3 GB) until an update changes them; the pipelines only until YeetShot closes, so press Play right after. A twice stops it. D3D12 only</td>
+</tr>
+<tr>
+<td data-label="Row">Play</td>
+<td data-label="What it does">Loads <code>longshot_game.dll</code> from the chosen Build storage and starts the game with the selected ROMFS</td>
+</tr>
+</tbody>
+</table>
+<p>The bar at the bottom of the screen shows how far the long waits are: the optimiser's steps, with the files or GB done, the
+build's files, and after Play the time until the game's first picture.</p>
+<p>The modes use the consoles' published hardware specifications as starting points, not as promises about what a UWP
+app can use. Series S has an 8-core Zen 2 CPU, a 20-CU RDNA 2 GPU rated at 4 TFLOPS, and 10 GB GDDR6 (8 GB at
+224 GB/s and 2 GB at 56 GB/s). Series X has an 8-core Zen 2 CPU, a 52-CU RDNA 2 GPU rated at 12 TFLOPS, and 16 GB
+GDDR6 (10 GB at 560 GB/s and 6 GB at 336 GB/s). These are whole-console figures; the OS and app model affect what
+Longshot can allocate. (<a href="https://news.xbox.com/en-us/2020/09/09/xbox-series-s/">Series S specs</a>, <a href="https://news.xbox.com/en-us/2020/03/16/xbox-series-x-tech/">Series X specs</a>)</p>
+<p>Microsoft documents <code>expandedResources</code> as granting access to Game Mode CPU resources and at least a 4 GB memory
+partition on Xbox. That is not a build-process working-set guarantee: <code>AppMemoryUsageLimit</code> can begin lower and grow,
+and graphics allocations count against the same practical budget. We measure the limit at runtime and must profile the
+compiler and linker on each console before setting job counts or claiming the build fits. (<a href="https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/system-resource-allocation">Xbox UWP resources</a>, <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations">expandedResources</a>, <a href="https://learn.microsoft.com/en-us/uwp/api/windows.system.memorymanager.expectedappmemoryusagelimit">expected app limit</a>)</p>
+<p>The package carries CPython, llvm-mingw, the sources and <code>longshot-builder.exe</code>, and the <strong>Build</strong> row runs them on the console. Two reports
+give its time: 37 minutes on a Series S and 48 on a Series X. ROMFS and ExeFS are chosen independently; the build's work and the
+module go to the chosen storage, under <code>Longshot\work</code> and <code>Longshot\game</code>. The probe measured a 5,120 MB app memory limit and a 4,864 MB
+commit ceiling on a Series S.</p>
+<p>The Series S mode gives the Vulkan renderer's shader and load workers one thread each, the Series X mode two. The Direct3D 12 renderer's
+budgets are the same in both: <code>renderer_memory_env</code> in <code>xbox/app/modules.h</code>, then the rows of the Graphics and Advanced tabs.</p>
+<p>The package declares <code>removableStorage</code> for the player's USB drive, and <code>internetClient</code> for the Update row, which asks GitHub for
+the newest release (<code>xbox/app/update.h</code>). The app does not install a package itself: Device Portal registers YeetShot for the
+console's default account while the app runs as another, and
+<a href="https://github.com/JulianDr14/jadyx/pull/14">an install from inside an app</a> was seen to leave one that no longer opens. It does not declare <code>broadFileSystemAccess</code>, which
+Microsoft documents as unsupported on Xbox. (<a href="https://learn.microsoft.com/en-us/uwp/extension-sdks/uwp-limitations-on-xbox">Xbox UWP limitations</a>)</p>
+<table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Series S</th>
+<th scope="col">Series X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="">Quality preset</td>
+<td data-label="Series S">Minimum (<code>quality_preset=1</code>)</td>
+<td data-label="Series X">Low (<code>quality_preset=2</code>)</td>
+</tr>
+<tr>
+<td data-label="">Render resolution</td>
+<td data-label="Series S">67 % (<code>resolution=3</code>), drawn up by AMD FSR 1</td>
+<td data-label="Series X">75 % (<code>resolution=2</code>)</td>
+</tr>
+<tr>
+<td data-label="">Sharpness</td>
+<td data-label="Series S">30 (<code>sharpness=30</code>, AMD RCAS)</td>
+<td data-label="Series X">the row's own</td>
+</tr>
+<tr>
+<td data-label="">Frame rate</td>
+<td data-label="Series S">60 (<code>frame_rate_cap=0</code>)</td>
+<td data-label="Series X">60</td>
+</tr>
+<tr>
+<td data-label="">Anisotropic filtering</td>
+<td data-label="Series S">the game's own (<code>anisotropic_filtering=0</code>)</td>
+<td data-label="Series X">the game's own</td>
+</tr>
+<tr>
+<td data-label="">Vulkan: texture budget</td>
+<td data-label="Series S">768 MB (<code>RX_VK_VRAM_MB</code>)</td>
+<td data-label="Series X">1.5 GB</td>
+</tr>
+<tr>
+<td data-label="">Vulkan: imported-pool mirror cap</td>
+<td data-label="Series S">256 MB (<code>RX_VK_MIRROR_MB</code>)</td>
+<td data-label="Series X">512 MB</td>
+</tr>
+<tr>
+<td data-label="">Vulkan: VMA allocation cap</td>
+<td data-label="Series S">up to 2 GB</td>
+<td data-label="Series X">up to 4 GB</td>
+</tr>
+<tr>
+<td data-label="">Files compiled at once by the builder</td>
+<td data-label="Series S">1</td>
+<td data-label="Series X">2</td>
+</tr>
+</tbody>
+</table>
+<p>The output is the launcher's <strong>Output res</strong> row in both, 1280x720 unless changed. <strong>Auto</strong> takes the Series S mode wherever the console gives the app
+5.5 GB or less, so on a Series X in Developer Mode too (<code>active_profile</code> in <code>launcher.cpp</code>).</p>
+<p>At launch, the Vulkan renderer's cap is at most half of <code>ExpectedAppMemoryUsageLimit</code>, further limited to 2 GB on Series S or 4 GB on Series X. If the expected limit is unavailable, the launcher uses a conservative 2 GB cap. VMA's per-heap limits enforce it even when <code>VK_EXT_memory_budget</code> is unavailable. This is not a total app-memory boundary: game/host allocations and non-VMA imports are not included; imported mirrors have their separate cap. Microsoft documents that the current <code>AppMemoryUsageLimit</code> can grow and that <code>ExpectedAppMemoryUsageLimit</code> reports the expected upper cap. The Series S probe measured 5,120 MB; the Series X profile's 8,192 MB still needs an on-console probe.</p>
+<p><code>xbox\app\test\run.ps1</code> checks the portable parts on a PC: the modes, the settings files, the drive search, the build's time left,
+the update row, the save backups and the logs.</p>
+<h2 id="the-game-on-the-console-the-app-the-module-and-the-platform-table">The game on the console: the app, the module and the platform table</h2>
+<p>A UWP app may not call the desktop's window, sound and shell functions. Of the 304 Windows functions a built
+Longshot imports, 227 are in the app container's import library and 77 are not (<code>python -I xbox\tools\uwp_gap.py</code>):
+59 window, cursor, clipboard and raw-input calls of user32, winmm's <code>waveOut</code> sound, <code>ShellExecute</code>, <code>MessageBox</code>,
+a crash dump, two processor-group calls. Nearly all are in <code>host/display.c</code> and <code>host/nn_audio.c</code>.</p>
+<ul>
+<li><strong><code>host/uwp/uwp_platform.h</code></strong>: the table the app gives the module. The window's size and events, the keyboard,
+the clipboard, links, messages, sound (one 16-bit PCM stream), the folders, the console's model and memory limit.</li>
+<li><strong><code>host/uwp/display_uwp.c</code></strong>: the window, in place of <code>host/display.c</code> (as <code>host/posix/display_sdl.c</code> is on Linux).
+It starts the renderer with the window bridge (<code>MkwVkWindow</code>, now for UWP builds too: <code>MKWVK_API_VERSION</code> 24) and
+passes on size, focus, typed text and the app's closing. No mouse: the controller plays.</li>
+<li><strong><code>host/uwp/win32_uwp.c</code></strong>: the 77 functions, defined in the module so its link names no desktop DLL. <code>waveOut</code>
+plays through the app's XAudio2, keeping <code>waveOut</code>'s rules (<code>WHDR_DONE</code> polled, as <code>nn_audio.c</code> uses it); message
+boxes are drawn over the game by the app; links open in the console's browser; the desktop's windows don't exist.</li>
+<li><strong><code>host/uwp/uwp_entry.c</code></strong>: the module's exports, <code>longshot_uwp_set_platform</code> and <code>longshot_uwp_main</code> (the game's
+<code>main</code>, compiled under another name).</li>
+<li><strong><code>xbox/app/platform.cpp</code></strong>: the app's side: CoreWindow events into the table, XAudio2, the WinRT clipboard and
+launcher.</li>
+</ul>
+<p><code>host\uwp\test\run.ps1</code> checks <code>win32_uwp.c</code> against a stand-in app (34 checks) and links it against the UWP import
+library alone, so a desktop function that isn't replaced fails the link.</p>
+<h3 id="building-the-module">Building the module</h3>
+<p><code>LONGSHOT_XBOX=1</code> makes <code>nx2/build.py</code> build <code>longshot_game.dll</code> for the app instead of <code>longshot.exe</code>, with llvm-mingw:
+for the CPU of the console it is made on, and for x86-64-v3 on a PC, which the consoles' Zen 2 runs too (<code>RX_MARCH</code>
+chooses another), emulated thread-locals, <code>LONGSHOT_UWP</code>, <code>host/uwp</code> in place of
+<code>host/display.c</code>, and a link against <code>libwindowsapp.a</code> alone (plus the C and C++ runtimes, whose DLLs the app
+carries). No renderer is built: the app package has it. The launcher passes the selected ROMFS and ExeFS paths to
+<code>make_game.py</code>; output is installed at <code>&lt;ROMFS drive&gt;\Longshot\game</code> and intermediate files stay in
+<code>&lt;ROMFS drive&gt;\Longshot\work</code>. The Xbox builder uses <code>&lt;work&gt;\temp</code> for temporary files and gives its temporary
+directories inherited permissions, rather than Python's Windows 3.13+ mode-0700 ACL, which can exclude the app
+container. Those files can contain game-derived data and inherit the work drive's access permissions; use a trusted
+drive. The reported console access-denied error requires a fresh on-console build to verify this change.</p>
+<pre><code>set LONGSHOT_XBOX=1
+set LONGSHOT_MINGW=&lt;llvm-mingw folder&gt;
+python -I nx2\make_game.py --romfs &lt;dump&gt;\romfs --exefs &lt;dump&gt;\exefs --out &lt;folder&gt; --work &lt;drive&gt;\Longshot\work --no-prepare-shaders
+</code></pre>
+<h2 id="graphics-direct3d-12">Graphics: Direct3D 12</h2>
+<p>What the package draws with (<code>gpu/d3d12</code>). On a Series S 4.0.39 played its music and showed no picture (issue 15). None of the
+launcher's settings reached the game or the renderer there: they read <code>ucrtbase.dll</code>'s copy of the environment, which <code>play()</code>
+did not change, so the game ran with a desktop's sizes and budgets in the console's 5 GB. <code>modules::set_env</code> puts them in both.
+Whether that was all that kept the picture away, only a console can tell. The probe's reports are old, and more may work than they say:
+the renderer asks the console for each of these as it starts, uses what it is given, and falls back only where it is refused. The
+game's log says which: <code>longshot_log.txt</code> beside <code>launcher.log</code>, which gets the lines about a missing picture too (<code>host/uwp/uwp_log.h</code>).</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Where the console gives only</th>
+<th scope="col">The renderer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Where the console gives only">Feature level 11.0, shader model 6.4</td>
+<td data-label="The renderer">Takes both. Guest pointers go through a table of raw views (<code>d3d_pointer_table.h</code>) where shader model 6.6 would index the heap</td>
+</tr>
+<tr>
+<td data-label="Where the console gives only">No GPU upload heap</td>
+<td data-label="The renderer">Custom heaps in the one system memory, which the CPU and the GPU both write</td>
+</tr>
+<tr>
+<td data-label="Where the console gives only"><code>OpenExistingHeapFromAddress1</code> returns <code>0x80070057</code></td>
+<td data-label="The renderer">The game's pools get copies for the GPU, kept in step both ways (<code>d3d_copy_pools.h</code>). A page the game never touched, or freed, has no memory on its side. Tried once at the start; <code>RX_D3D12_COPY_POOLS=1</code> always, <code>0</code> never</td>
+</tr>
+<tr>
+<td data-label="Where the console gives only">Signed shaders</td>
+<td data-label="The renderer">The real hash, not the BYPASS value (<code>d3d_dxil_hash.h</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>tests/test_d3d12_warp.py</code> runs that path on Windows' software device in the release workflow. <code>tests/test_xbox_renderer_start.py</code>
+starts the built DLL there as the app does, by its loader, with Play's settings and its swapchain hand-over, and reads back each
+picture presented. The same limits on a PC: <code>RX_D3D12_FAKE_SHADER_MODEL=4</code>, <code>RX_D3D12_NO_GPU_UPLOAD=1</code> and <code>RX_D3D12_COPY_POOLS=1</code>. The tests with
+no GPU or game: <code>tests/test_d3d12_xbox.py</code>, <code>test_d3d12_pointer_table.py</code>, <code>test_d3d12_copy_pools.py</code>, <code>test_d3d12_dxil_hash.py</code>.</p>
+<p>The release workflow (<code>.github/workflows/release.yml</code>) builds the renderer, the builder, the packager and the game's Rust side
+by side, then packs. Run by hand it makes the nightly; with its box <code>stable</code> ticked,
+the release of the version that <code>xbox/RELEASE.md</code> names, tag included. On another branch the package is only the run's artifact, <code>Longshot-xbox-test</code>.</p>
+<h2 id="graphics-the-older-way-vulkan-on-direct3d-12">Graphics, the older way: Vulkan on Direct3D 12</h2>
+<p>The renderer (<code>gpu/vk</code>) calls 165 Vulkan functions, 72 of them commands, and leans on buffer device addresses
+(<code>PhysicalStorageBuffer</code> in its shaders), push descriptors, dynamic rendering, extended dynamic state 3, mesh
+shaders, conditional rendering and timeline semaphores. A UWP app on the console has Direct3D 12 and no Vulkan.</p>
+<p>Two ways to give it Vulkan there:</p>
+<ul>
+<li><strong>Mesa's Dozen</strong> (<code>src/microsoft/vulkan</code>, MIT): a Vulkan driver on Direct3D 12, with Mesa's own SPIR-V to DXIL
+compiler (no DXC needed at run time). It already does most of the 165 functions. The Series S's shader model 6.4
+is below Dozen's shader model 6.6 requirement for buffer device addresses; its D3D12 mesh shader tier is 0. The
+renderer already has static-pipeline fallbacks for the extended dynamic state 3 features it uses. The package
+carries Mesa's desktop Windows binaries and the app supplies UWP shims for its cache path, version checks and
+composition presentation; that loader path still needs a Series S run.</li>
+<li><strong>A layer of our own</strong> (<code>gpu/vkd3d12</code>): the 165 functions written for this renderer alone. Smaller, but all of it
+new.</li>
+</ul>
+<p>The CI workflow now builds <code>longshot_vk.dll</code> as a standalone UWP renderer and packages it with the Mesa Dozen runtime.
+The Series S probe reports feature level 11.0, shader model 6.4, wave operations, and 64-bit shader operations, but its
+UWP D3D12 device reports mesh shader tier 0. Microsoft's public GDK sample documents a native mesh-shader pipeline on
+Series X|S devkits; this probe therefore describes the current UWP/Dozen API path, not the console silicon or GDK path
+(<a href="https://learn.microsoft.com/en-us/samples/microsoft/xbox-gdk-samples/simplemeshshader/">Microsoft's Simple Mesh Shader sample</a>).
+Dozen exposes Vulkan buffer device addresses only when the D3D12 shader model is at least 6.6
+(<a href="https://chromium.googlesource.com/external/gitlab.freedesktop.org/mesa/mesa/+/dbbd251b6f00db68c1e9f0b7e8504b3b4278eaac/src/microsoft/vulkan/dzn_device.c">upstream Dozen capability checks</a>);
+this console reports 6.4, so Dozen will not expose the address feature these guest shaders require. When BDA is missing,
+the renderer now enters a limited bound-buffer compatibility mode instead of stopping at startup. Global memory loads
+can also search a fixed table of up to eight imported pools already used by the current recording; the table uses
+statically indexed storage-buffer descriptors and caps each pool range to 64 MiB (1 MiB for opt-in global stores).
+Pointers outside those ranges remain untranslated and overflow is logged. A descriptor-backed mesh-to-compute fallback
+is also implemented for adapters with host-memory import, shader int64, and sufficient descriptor limits, but it has
+not been validated on Xbox. These experimental paths do not establish complete rendering. The Series S probe package
+0.2.2 successfully created a shader-model 6.4 pipeline with a bounded,
+non-uniform SRV descriptor array, a promising prerequisite for a UWP-safe address-table path. It does not establish
+that Dozen's Vulkan storage-buffer array binding, guest-memory import, or mesh fallback works.</p>
+<p>The previous probe's D3D12 compute-pipeline failure requested shader model 6.6 on an adapter limited to 6.4; the
+probe source now uses 6.4 for that check. The earlier <code>ID3D12Device3::OpenExistingHeapFromAddress</code> test returned
+<code>E_INVALIDARG</code>. The current probe separately records the one-byte result and still attempts
+<code>ID3D12Device13::OpenExistingHeapFromAddress1</code> with the full aligned 16 MB allocation, on ordinary and reserved-window
+memory, before checking GPU reads and writes. A Series S report from probe 0.2.9.0 returned <code>0x80070057</code> for both
+sizes and both memory locations; no imported-memory GPU read/write was reached. This leaves the current
+host-import-dependent guest pool and mesh fallbacks unverified, not proof that all possible memory-import techniques fail. The
+renderer logs Vulkan's bounded storage-buffer array features and descriptor limits when BDA is missing. No Series S
+pipeline or frame has been verified.</p>
+<p>For each imported pool, the renderer checks the pointer's Vulkan memory types against the buffer's requirements and
+selects only host-visible, coherent memory. It reports the failing import step rather than reusing a type chosen for a
+different pointer. This avoids invalid imports but does not replace host import with a copy-backed memory path.</p>
+<p>The same probe reports <code>0x88960001</code> when creating a stereo source voice, but its test destroyed the mastering voice
+first. The corrected probe keeps the mastering voice alive; this result does not establish that the launcher audio path
+fails or succeeds, and playback needs a new console test.</p>
+<p>How far Dozen is from a UWP app, by its imports (<code>uwp_gap.py --pe</code> on mesa-dist-win 26.2.6's <code>vulkan_dzn.dll</code>,
+<code>spirv_to_dxil.dll</code> and <code>dxil.dll</code>): 151 of its 162 Windows functions are in the app container's library. The 11
+that are not are its desktop presentation (GDI's <code>CreateDIBSection</code>, <code>StretchBlt</code> and five more, <code>GetDC</code>,
+<code>GetClientRect</code>), <code>SHGetFolderPathA</code> for its cache folder and <code>GetFileVersionInfoSizeW</code>. The presentation is the part
+to replace anyway (a swap chain on the CoreWindow, <code>CreateSwapChainForCoreWindow</code>); the other two are a folder and a
+version check.</p>
+<h2 id="building-the-game-on-the-console">Building the game on the console</h2>
+<p>The goal: a player plugs in a USB drive holding their own dump, starts <strong>Longshot</strong> in Dev Home, picks the dump, and the
+app builds the game there and then plays it. Nothing leaves the console.</p>
+<p>What the Longshot Builder does on a PC, and what each step needs on the console:</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Step on a PC</th>
+<th scope="col">Size on a PC</th>
+<th scope="col">On the console</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Step on a PC">Read the dump, unpack the code and the <code>romfs</code> (<code>nx2/nup.py</code>, <code>nso.py</code>): Python with lz4 and zstandard</td>
+<td data-label="Size on a PC">minutes</td>
+<td data-label="On the console">CPython embedded in the app, lz4 and zstandard built as part of it</td>
+</tr>
+<tr>
+<td data-label="Step on a PC">Lift the ARM64 code to C (<code>nx2/lift.py</code>, <code>a64-kit/lift</code>): Python with capstone and numpy</td>
+<td data-label="Size on a PC">~1.4 GB of C</td>
+<td data-label="On the console">The same, capstone and numpy built for the app</td>
+</tr>
+<tr>
+<td data-label="Step on a PC">Compile 473 objects with clang, -O1</td>
+<td data-label="Size on a PC">25-43 min on 16-24 threads, ~10 GB at peak, ~60 GB of disk</td>
+<td data-label="On the console">clang as a library in the app (no program may be started: the probe says whether that holds), one or two files at a time (0.8-1.7 GB each) to fit the ~5 GB a Game gets; the work folder on the USB drive. Hours, not minutes: the probe's CPU benchmark gives the estimate</td>
+</tr>
+<tr>
+<td data-label="Step on a PC">Link <code>longshot_game.dll</code> with lld</td>
+<td data-label="Size on a PC">~1-2 GB</td>
+<td data-label="On the console">lld as a library, the same flags plus <code>-femulated-tls</code></td>
+</tr>
+<tr>
+<td data-label="Step on a PC">Windows loads the DLL</td>
+<td data-label="Size on a PC"></td>
+<td data-label="On the console"><code>xbox/loader</code>: the app maps the DLL into its own memory and makes it executable (<code>codeGeneration</code>). Its code is read as it runs, and its 144 MB of page marks (<code>xbox/app/page_marks.h</code>) get memory as they are used, as Windows does for a DLL of its own</td>
+</tr>
+</tbody>
+</table>
+<p>Constraints already settled:</p>
+<ul>
+<li><strong>Thread-locals.</strong> A module the app loads by hand gets no slot in Windows' per-thread TLS array, so the game module
+is compiled with <code>-femulated-tls</code> and links the toolchain's C++ runtime as DLLs (libc++abi keeps real thread-locals);
+those DLLs are toolchain files and ship in the package, where Windows loads them. The loader refuses a module with
+thread-local data and says so.</li>
+<li><strong>Exceptions.</strong> The loader registers the module's exception table (<code>RtlAddFunctionTable</code>), without which an
+exception or a <code>longjmp</code> through game code ends the app.</li>
+<li><strong>The rule.</strong> The build reads the player's files from their drive and writes only to it and to the app's own folder.
+Nothing of the game is in the package, in CI, or uploaded.</li>
+</ul>
+<h3 id="the-loader-xboxloader">The loader (<code>xbox/loader</code>)</h3>
+<p><code>pe_loader.c</code> loads a 64-bit DLL from a file or from memory: headers and sections, base relocations, imports (the
+host's functions through a resolver the host passes, then loaded DLLs, the package's and the system's), section
+protections, the exception table, TLS callbacks and <code>DllMain</code>, exports with forwarders, and unloading. It looks every
+system function up at run time, so the same file builds into a desktop program and the UWP host.</p>
+<p>Its test builds a module with llvm-mingw the way the game module will be built and drives it from a program built with
+MSVC, as the UWP host is: loaded away from its image base, two copies at once, from a file and from memory, an import
+resolved to the host, a static constructor, a C++ exception thrown and caught in the module, emulated thread-locals on
+two threads, and a module with thread-local data refused:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File xbox\loader\test\run.ps1 [-Mingw &lt;llvm-mingw folder&gt;]
+</code></pre>
+<h2 id="for-the-console-owner-run-the-probe">For the console owner: run the probe</h2>
+<p>You need an Xbox Series X|S in Developer Mode with Device Portal on (Dev Home, Remote Access), and a PC or phone on
+the same network.</p>
+<ol>
+<li>Download <code>LongshotXboxProbe.msix</code> (from this repository's releases, or built as below).</li>
+<li>Open Device Portal in a browser (the address Dev Home shows, <code>https://&lt;console ip&gt;:11443</code>), <strong>Add</strong>, choose the
+<code>.msix</code>, and install. There are no dependency packages: the app carries its own runtime.</li>
+<li>In Dev Home, select <strong>Longshot Xbox Probe</strong>, press the View (two squares) button, <strong>View details</strong>, and set
+<strong>App type</strong> to <strong>Game</strong>. As an App it gets about 1 GB of memory; as a Game about 5 GB, which is what the port needs
+measured.</li>
+<li>Plug in a USB drive with at least 1 GB free (the probe times it with a 512 MB file in <code>E:\LongshotProbe</code>, then
+deletes it), and start the probe. It writes its findings on the screen as it goes (D-pad or left stick scrolls, A follows the end again).
+It takes about a minute; the last section fills memory on purpose until the console refuses, and may end the app.
+That is expected; everything before it is saved.</li>
+<li>In Device Portal, <strong>File explorer</strong>, <code>LocalAppData</code> &gt; <code>LongshotXbox.Probe_...</code> &gt; <code>LocalState</code>, download
+<code>probe.txt</code> (and <code>probe.json</code>) and send them back. They hold no personal data: the console's
+system version, CPU and GPU details, memory figures and which Windows functions exist.</li>
+</ol>
+<h2 id="what-the-probe-measures">What the probe measures</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Section</th>
+<th scope="col">Question for the port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Section">system</td>
+<td data-label="Question for the port">CPU (AVX2), cores and affinity the app gets, system version</td>
+</tr>
+<tr>
+<td data-label="Section">imports</td>
+<td data-label="Question for the port">Which of the 304 Windows functions a built Longshot imports exist in the app container: what the UWP layer must replace</td>
+</tr>
+<tr>
+<td data-label="Section">storage</td>
+<td data-label="Question for the port">LocalState, the USB drive (<code>E:\</code>) by Win32 and by WinRT, free space</td>
+</tr>
+<tr>
+<td data-label="Section">audio, input</td>
+<td data-label="Question for the port">XAudio2 output, Windows.Gaming.Input pads</td>
+</tr>
+<tr>
+<td data-label="Section">threads</td>
+<td data-label="Question for the port">64 MB thread stacks, affinity, priority, fibers, high-resolution timers</td>
+</tr>
+<tr>
+<td data-label="Section">memory</td>
+<td data-label="Question for the port">The 512 GB reservation at the fixed address the game's code is built for, commit-on-touch by an exception handler, write traps, write watch, the app's memory limit</td>
+</tr>
+<tr>
+<td data-label="Section">code from outside the package</td>
+<td data-label="Question for the port">Whether memory can be made executable (<code>codeGeneration</code>), 640 MB of it, whether a DLL loads from LocalState, <code>RtlAddFunctionTable</code>, file mapping from apps</td>
+</tr>
+<tr>
+<td data-label="Section">building on the console</td>
+<td data-label="Question for the port">A CPU benchmark set against a PC's (<code>bench_pc.exe</code>, built beside the probe), whether the app may start a program, the USB drive's write and read speed</td>
+</tr>
+<tr>
+<td data-label="Section">Direct3D 12</td>
+<td data-label="Question for the port">Feature level, shader model, mesh shaders, wave ops, 64-bit atomics, enhanced barriers, bindless; importing CPU memory into the GPU with no copy (<code>OpenExistingHeapFromAddress</code>), a compute shader writing it; shaders compiled on the console by the packaged DXC; how much GPU memory can be allocated</td>
+</tr>
+<tr>
+<td data-label="Section">CPU commit limit</td>
+<td data-label="Question for the port">How much memory the app can commit and touch before the console refuses</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-logs-say">What the logs say</h2>
+<p>Both are in the drive's <code>Longshot</code> folder; a report needs both, and <code>longshot_log_previous.txt</code> once Play was pressed again.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Line</th>
+<th scope="col">Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Line"><code>launcher.log</code>: <code>Play: this game was built by ...</code></td>
+<td data-label="Says">the app that built the game that starts, its file's date, the ROMFS, the free space</td>
+</tr>
+<tr>
+<td data-label="Line"><code>launcher.log</code>: <code>Build: ...</code></td>
+<td data-label="Says">the folders and free space before, the exit code and minutes after</td>
+</tr>
+<tr>
+<td data-label="Line"><code>status: 21:14:03, 12:00 in: ...</code> (both, once a minute)</td>
+<td data-label="Says">frames shown and asked for, memory in use and at most, the controller's presses read and those given to the game</td>
+</tr>
+<tr>
+<td data-label="Line"><code>status: ... THE PICTURE STANDS STILL</code> (both)</td>
+<td data-label="Says">45 s with no new picture: whether the game or the renderer stopped; <code>longshot_log.txt</code> then has a line for each game thread</td>
+</tr>
+<tr>
+<td data-label="Line"><code>longshot_log.txt</code>: <code>mem: the game is told of ... MB free</code></td>
+<td data-label="Says">when the game starts or stops letting go of the areas it left, and why</td>
+</tr>
+<tr>
+<td data-label="Line"><code>launcher.log</code>: <code>The last game ... stopped without being closed</code></td>
+<td data-label="Says">at the next start: a crash, or the console ended it, with its last status</td>
+</tr>
+</tbody>
+</table>
+<p>Presses read but none given: something in the game's side holds them back (the 4.0.39 bug of issue 15). None read: the console's side.
+The status is <code>host/uwp/uwp_status.h</code>, the last run <code>xbox/app/last_run.h</code>.</p>
+<h2 id="what-the-switch-1-port-shows">What the Switch 1 port shows</h2>
+<p><a href="https://github.com/sthifen/Oot-GonDog">Oot-GonDog</a> (MIT, but its <code>gondog/app</code> GPL-3.0; on Ounce2NX) runs the same build of the game
+(<code>e0f3ccfa</code>) in about 3.2 GB, so its engine addresses are ours as <code>main+</code>. The Switch 1 is ARM and runs the
+game's own code, where we translate it to x86: its runtime and its patches (ARM words written over the game's) are of no use as they are, what it
+found out about the game is, and a change of ours goes in at the translation, as a site (<a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/hooks.md">hook sites</a>). Read on 2026-12-28 for what helps in 5 GB:</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Theirs</th>
+<th scope="col">Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Theirs">The game drops the areas it left only while it is told of less than 128 MB free (<code>memory_game_budget_mib</code>)</td>
+<td data-label="Here"><strong>Taken.</strong> Ours was 128, which told the game that nothing is free from its 256th MB on: it let go of everything at once and loaded it again. Now 1856, theirs, and nothing free once the app has committed 4,096 MB (<code>host/resource_budget.h</code>)</td>
+</tr>
+<tr>
+<td data-label="Theirs">Shadow maps 12288 and 4096 made 3072 and 2048</td>
+<td data-label="Here">Done: 2048 (<code>RX_D3D12_MAX_MAP_DIM</code>), others 1024 (<code>RX_D3D12_MAX_RT_DIM</code>), <code>HOS_SHADOW_RES</code></td>
+</tr>
+<tr>
+<td data-label="Theirs">The 512x512x64 volume made 256x256</td>
+<td data-label="Here">Done, smaller: <code>RX_D3D12_MAX_VOL_DIM</code>, 128x128</td>
+</tr>
+<tr>
+<td data-label="Theirs">Texture levels never drawn taken out, models' detail levels dropped, HeapDef sizes</td>
+<td data-label="Here">Done: Optimise ROMFS</td>
+</tr>
+<tr>
+<td data-label="Theirs">The game's size table lowered to the smaller files: it sets memory aside by that table, not by the file (their least free memory while loading: 0, then 476 MB)</td>
+<td data-label="Here"><strong>Taken:</strong> <code>scripts/romfs-optimise/size_table.py</code>, the last step of Optimise ROMFS</td>
+</tr>
+<tr>
+<td data-label="Theirs">Unused textures dropped while less than 120 MB of the texture heap is free</td>
+<td data-label="Here"><strong>Open.</strong> Ours is 112 MB: if that limit does not follow the heap's size, no unused texture is ever kept. The log's <code>unused textures kept, let go under ... MB free</code> line tells</td>
+</tr>
+<tr>
+<td data-label="Theirs">A yield costs a 20 us sleep, left out at eleven places</td>
+<td data-label="Here">Not needed: ours gives up the virtual core and does not sleep</td>
+</tr>
+<tr>
+<td data-label="Theirs">Two 4096x4096 R32F textures (128 MB) made 2048: the side is loaded at <code>main+0x9acd5c</code></td>
+<td data-label="Here"><strong>Open.</strong> We hold colour targets whole. Look for <code>4096x4096</code> in the log's <code>render targets: ... the most:</code> in play first</td>
+</tr>
+<tr>
+<td data-label="Theirs">Vertex shaders read one light probe of eight: 7 times less a vertex</td>
+<td data-label="Here"><strong>Open</strong>, for speed: only if the console's GPU is what is slow</td>
+</tr>
+<tr>
+<td data-label="Theirs">The fog left out: 2 to 4 fps more in open areas there</td>
+<td data-label="Here"><strong>Taken</strong> as the menu's Fog page (Disable volumetric fog), which the Direct3D 12 renderer ignored: <code>gpu/d3d12/d3d_fog.cpp</code>. It empties the fog; its 15 programs still run, and leaving them out is <strong>open</strong>. Leave out a program's reader with it: theirs once drew a white veil from a texture nobody wrote</td>
+</tr>
+<tr>
+<td data-label="Theirs">Unused memory packed with LZ4, or put on the card</td>
+<td data-label="Here">Not taken: it cost them stalls of up to seconds, and we have more room</td>
+</tr>
+</tbody>
+</table>
+<p>A change to the game's own code needs a run in the game before it ships: a site that does not resolve stops every player's Build.</p>
+<h2 id="building-on-windows">Building (on Windows)</h2>
+<p>Visual Studio 2022 or later with the x64 C++ tools (the Build Tools are enough) and the Windows 10/11 SDK
+(10.0.26100: makeappx, signtool, C++/WinRT, <code>dxcompiler.dll</code> and <code>dxil.dll</code> come from it), and Python 3.</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File xbox\probe\build.ps1
+</code></pre>
+<p>It writes <code>xbox\out\LongshotXboxProbe.msix</code>, signed with a self-signed certificate made once in your user store
+(<code>CN=LongshotXbox</code>, exported as <code>xbox\out\LongshotXbox.cer</code>). <code>xbox\out\</code> is never committed.</p>
+<p><code>xbox\probe\imports.inc</code> is the list of Windows functions a built Longshot imports (names only). Regenerate it from
+a built game with <code>python -I xbox\probe\gen_imports.py &lt;game&gt;\bin\longshot.exe &lt;game&gt;\bin\longshot_vk.dll</code>.</p>
+<h2 id="measuring-memory-on-a-pc">Measuring memory on a PC</h2>
+<p><code>xbox\tools\memfit.ps1</code> runs a built game without a window on a copy of its folder and records committed memory plus
+GPU memory every two seconds, the sum the console counts against its limit. Results are in &quot;Status&quot; below.</p>
+<h2 id="status">Status</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Step">The app (<code>xbox/app</code>)</td>
+<td data-label="State">Runs on Series S and Series X</td>
+</tr>
+<tr>
+<td data-label="Step">Building on the console</td>
+<td data-label="State">Works on both</td>
+</tr>
+<tr>
+<td data-label="Step">Host layer, module and loader</td>
+<td data-label="State">Run on both: the built game loads and starts</td>
+</tr>
+<tr>
+<td data-label="Step">Direct3D 12</td>
+<td data-label="State">Draws the title, the menus, the movies and the start of Kokiri Forest. Running out of memory and a stopped graphics driver there: changed in 4.0.44, 4.0.45 and 4.0.46 (a subgroup's float adds to a word are one add, <code>CombinedF32Add</code>; no wait for a pipeline or the GPU without end, <code>d3d_stall.h</code>; nothing made past the limit, <code>memory_room</code>), not confirmed on a console</td>
+</tr>
+<tr>
+<td data-label="Step">Vulkan over Dozen</td>
+<td data-label="State">Not in the releases. Never shown to draw on a console: shader model 6.4 is below what Dozen needs for buffer device addresses</td>
+</tr>
+<tr>
+<td data-label="Step">Probe</td>
+<td data-label="State">Reports from a Series S only</td>
+</tr>
+</tbody>
+</table>
+<p>The CPU benchmark on the PC this was written on (24 threads): one thread 259 ms, 24 threads at once 587 ms.</p>
+<h3 id="memory-on-a-pc-memfitps1-minimum-preset-1280x720-title-and-attract-mode-no-window">Memory on a PC (memfit.ps1, Minimum preset, 1280x720, title and attract mode, no window)</h3>
+<table>
+<thead>
+<tr>
+<th scope="col">Settings</th>
+<th scope="col">Exit</th>
+<th scope="col">Committed</th>
+<th scope="col">Working set</th>
+<th scope="col">GPU dedicated</th>
+<th scope="col">GPU shared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Settings">Defaults</td>
+<td data-label="Exit">ran</td>
+<td data-label="Committed">12 439 MB</td>
+<td data-label="Working set">6 593 MB</td>
+<td data-label="GPU dedicated">5 537 MB</td>
+<td data-label="GPU shared">1 517 MB</td>
+</tr>
+<tr>
+<td data-label="Settings">Texture budget 1 GB (<code>RX_VK_VRAM_MB=1024</code>)</td>
+<td data-label="Exit">ran</td>
+<td data-label="Committed">9 043 MB</td>
+<td data-label="Working set">5 283 MB</td>
+<td data-label="GPU dedicated">3 512 MB</td>
+<td data-label="GPU shared">521 MB</td>
+</tr>
+<tr>
+<td data-label="Settings">Game memory 6 GB (<code>HOS_MEMORY_MB=6144</code>), textures 1 GB</td>
+<td data-label="Exit">crashed at start (access violation)</td>
+<td data-label="Committed"></td>
+<td data-label="Working set"></td>
+<td data-label="GPU dedicated"></td>
+<td data-label="GPU shared"></td>
+</tr>
+<tr>
+<td data-label="Settings">Game memory 8 GB (<code>HOS_MEMORY_MB=8192</code>), textures 1 GB</td>
+<td data-label="Exit">crashed at start (access violation)</td>
+<td data-label="Committed"></td>
+<td data-label="Working set"></td>
+<td data-label="GPU dedicated"></td>
+<td data-label="GPU shared"></td>
+</tr>
+</tbody>
+</table>
+<p>A Game on the console gets about 5 GB for CPU and GPU together. With a 1 GB texture budget the game still touches
+about 5.3 GB of CPU memory and 3.5 GB of GPU memory, close to 9 GB, so it needs to come down by about half. The game
+crashes at start when its memory is set below the default, so the cuts have to come from what the host and renderer
+allocate rather than from the game's own heap. The probe's commit test gives the console's real limit.</p>
+
+<div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/xbox/README.md'>xbox/README.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/xbox/README.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../building/'><small>Before</small>Build from source</a><a class='next' href='../d3d12/'><small>Next</small>The Direct3D 12 renderer</a></nav></div>
+</main>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#the-rule-that-shapes-everything'>The rule that shapes everything</a></li><li><a href='#the-app-and-its-two-modes'>The app and its two modes</a></li><li><a href='#the-game-on-the-console-the-app-the-module-and-the-platform-table'>The game on the console: the app, the module and the platform table</a></li><li><a href='#graphics-direct3d-12'>Graphics: Direct3D 12</a></li><li><a href='#graphics-the-older-way-vulkan-on-direct3d-12'>Graphics, the older way: Vulkan on Direct3D 12</a></li><li><a href='#building-the-game-on-the-console'>Building the game on the console</a></li><li><a href='#for-the-console-owner-run-the-probe'>For the console owner: run the probe</a></li><li><a href='#what-the-probe-measures'>What the probe measures</a></li><li><a href='#what-the-logs-say'>What the logs say</a></li><li><a href='#what-the-switch-1-port-shows'>What the Switch 1 port shows</a></li><li><a href='#building-on-windows'>Building (on Windows)</a></li><li><a href='#measuring-memory-on-a-pc'>Measuring memory on a PC</a></li><li><a href='#status'>Status</a></li></ul></nav>
+</div>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://yeetshot.com/">yeetshot.com</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script>if (innerWidth < 992) document.querySelector(".side details").open = false;</script>
+<script src="../assets/site.js?v=dd876925"></script>
+</body>
+</html>
