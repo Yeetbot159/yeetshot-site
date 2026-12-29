@@ -103,6 +103,12 @@ main:has(.hero){padding-top:0}
 .kofi{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin-top:1.5rem;border-color:#d8a840;background:#2a2012;padding-block:1.2rem}
 .kofi div{flex:1 1 16rem}.kofi h2,.kofi p{margin:.2rem 0}
 .kofi .ic{fill:#a9573c}
+.love{display:inline-flex;gap:.35rem;align-items:center}
+.love svg{width:1.05rem;height:1.05rem;fill:#d9694a;transition:transform .2s}
+.love:hover svg{transform:scale(1.3)}
+.hearts{position:fixed;z-index:20;pointer-events:none}
+.hearts svg{position:absolute;left:-14px;top:-14px;width:28px;height:28px;fill:#d9694a;stroke:#f2e3c6;stroke-width:1.5}
+.hearts svg:nth-child(3n){fill:#e3b451}
 /* heading strip of the other pages */
 .banner{position:relative;margin-inline:calc(50% - 50vw);padding:2rem max(1rem,calc(50vw - 31rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 50%,#536d3699,transparent 20rem),repeating-linear-gradient(135deg,#ffffff06 0 2rem,transparent 2rem 4rem),#0f1c14;margin-bottom:1.5rem}
 main:has(.banner){padding-top:0}
@@ -187,6 +193,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 .45em;text-align:center;font:
 @media (max-width:48rem){
   .bar{position:relative}
   .bar nav .btn{position:absolute;right:1rem;top:.6rem;padding:.4rem .9rem}
+  .bar nav .love{position:absolute;right:8.4rem;top:.6rem}
   .hero{grid-template-columns:1fr;padding-top:1rem}
   .shot{grid-row:1;width:min(48vw,13rem);margin:0 auto}
   .steps{grid-template-columns:1fr}
@@ -212,3 +219,4 @@ kbd{display:inline-block;min-width:1.7em;padding:0 .45em;text-align:center;font:
   td{border:0;padding:.15rem 0}
   td::before{content:attr(data-label) ": ";color:var(--quiet);font-size:.85rem;display:block}
 }
+@media (max-width:23rem){.bar nav .love{font-size:0;right:9rem;padding:.7rem}.love svg{width:1.4rem;height:1.4rem}}

@@ -165,6 +165,7 @@ def notes(md):
 NOTICE = ("YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. "
           "The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.")
 KOFI = "https://ko-fi.com/yeetbot159"
+HEART = "M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"
 ONE_LINE = "Ocarina of Time on Xbox Series X|S in Developer Mode, built on your console from your own copy of the game."
 META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included."
 
@@ -254,7 +255,7 @@ def page(path, title, body, depth, sub=""):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{REPO}">GitHub</a><a class="btn" href="{DL}">Download</a></nav></div></header>
+<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{REPO}">GitHub</a><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg>Support</a><a class="btn" href="{DL}">Download</a></nav></div></header>
 <main id="main">
 {body}
 </main>
@@ -265,6 +266,26 @@ def page(path, title, body, depth, sub=""):
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
 <p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
+<script>
+document.addEventListener("click", e => {{  // hearts first, then Ko-fi
+  const a = e.target.closest('a[href="{KOFI}"]');
+  if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  e.preventDefault();
+  if (document.querySelector(".hearts")) return;
+  const b = a.getBoundingClientRect(), box = document.createElement("div");
+  box.className = "hearts"; box.setAttribute("aria-hidden", "true");
+  box.style.left = (e.clientX || b.left + b.width / 2) + "px"; box.style.top = (e.clientY || b.top + b.height / 2) + "px";
+  const heart = '<svg viewBox="0 0 24 24"><path d="{HEART}"/></svg>';
+  box.innerHTML = heart.repeat(13);
+  document.body.append(box);
+  [...box.children].forEach((h, i) => {{
+    const t = i / 12 * 6.28, d = 70 + i * 37 % 60, end = i ? `translate(${{Math.cos(t) * d}}px,${{Math.sin(t) * d}}px) rotate(${{i * 47 % 80 - 40}}deg) scale(${{.6 + i % 3 * .25}})` : "scale(4.5)";
+    h.animate([{{transform: "scale(0)", opacity: 1}}, {{opacity: 1, offset: .6}}, {{transform: end, opacity: 0}}], {{duration: 800, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both"}});
+  }});
+  setTimeout(() => {{ location.href = a.href; }}, 650);
+  setTimeout(() => box.remove(), 900);
+}});
+</script>
 </body>
 </html>
 """
