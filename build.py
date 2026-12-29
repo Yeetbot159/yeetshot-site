@@ -97,6 +97,8 @@ def notes(md):
         head, item = re.match(r"(#+)\s+(.*)", line), re.match(r"(\s*)(?:[-*]|\d+\.)\s+(.*)", line)
         if head:
             flush()
+            if len(head[1]) == 1 and (len(blocks) > 1 or blocks[0][1]):
+                break  # older releases carry the notes of every version before them
             if len(head[1]) > 1:
                 blocks.append([head[2], []])
         elif item:
