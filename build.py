@@ -164,6 +164,7 @@ def notes(md):
 
 NOTICE = ("YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. "
           "The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.")
+KOFI = "https://ko-fi.com/yeetbot159"
 ONE_LINE = "Ocarina of Time on Xbox Series X|S in Developer Mode, built on your console from your own copy of the game."
 META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included."
 
@@ -262,7 +263,7 @@ def page(path, title, body, depth, sub=""):
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a></p>
+<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 </body>
 </html>
@@ -292,6 +293,12 @@ installed the app without it. It is there for a Windows PC, or if you are asked 
 certificate and the app from the <strong>same</strong> release.</p>"""
 
 JOURNEY = "".join(f"<li class='{j['state'].split()[0].lower()}'><span>{j['step']}</span><b>{j['state']}</b></li>" for j in D["journey"])
+SUPPORT = f"""<section class="call kofi">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>
+<div><h2>Support YeetShot</h2>
+<p>YeetShot is free. If you like the work, you can leave Yeetbot159 a tip. It buys no extra downloads or features.</p></div>
+<a class="btn big" href="{KOFI}">Support on Ko-fi</a>
+</section>"""
 home = f"""
 <section class="hero">
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -357,6 +364,8 @@ home = f"""
 <p>Reports from real consoles are what this project needs most, also when something works. Tell us your console, the YeetShot version, how far you got, and add the logs.</p>
 <p class="actions"><a class="btn" href="nightly/">Try the nightly build</a> <a class="btn alt" href="{REPO}/issues">Report a problem</a> <a href="{REPO}">Contribute on GitHub</a></p>
 </section>
+
+{SUPPORT}
 """
 page("index.html", "YeetShot: Ocarina of Time on Xbox Series X|S (Developer Mode)", home, 0)
 
@@ -532,6 +541,7 @@ releases = f"""
 {chart()}
 <p class="small">Counted by GitHub, for the Xbox app only. A download is not a player: updates and repeat downloads count too. The nightly's count starts again with each new nightly, so the total leaves out the nightlies before this one.</p>
 <p><a href="{RELEASES}">All releases on GitHub</a>, older ones too.</p>
+{SUPPORT}
 """
 page("releases/index.html", "Download YeetShot: stable and nightly", releases, 1, "Two versions: one to use, one to test.")
 

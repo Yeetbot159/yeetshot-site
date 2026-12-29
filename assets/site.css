@@ -100,6 +100,9 @@ main:has(.hero){padding-top:0}
 @media (forced-colors:active){.hero h1{color:CanvasText;background:none}}
 /* a chain across the top shows how far down the page you are */
 .reel{display:none}
+.kofi{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin-top:1.5rem;border-color:#d8a840;background:#2a2012;padding-block:1.2rem}
+.kofi div{flex:1 1 16rem}.kofi h2,.kofi p{margin:.2rem 0}
+.kofi .ic{fill:#a9573c}
 /* heading strip of the other pages */
 .banner{position:relative;margin-inline:calc(50% - 50vw);padding:2rem max(1rem,calc(50vw - 31rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 50%,#536d3699,transparent 20rem),repeating-linear-gradient(135deg,#ffffff06 0 2rem,transparent 2rem 4rem),#0f1c14;margin-bottom:1.5rem}
 main:has(.banner){padding-top:0}
