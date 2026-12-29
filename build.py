@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
-import json, os, pathlib, re, shutil, html, urllib.request
+import hashlib, json, os, pathlib, re, shutil, html, urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
@@ -39,6 +39,9 @@ ONE_LINE = "Ocarina of Time on Xbox Series X|S in Developer Mode, built on your 
 META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included."
 
 
+CSS_V = hashlib.sha256((ROOT / "assets/site.css").read_bytes()).hexdigest()[:8]  # new address when the styles change
+
+
 def table(head, rows):
     """Table that stacks into labelled blocks on a phone."""
     h = "".join(f"<th scope='col'>{c}</th>" for c in head)
@@ -52,7 +55,7 @@ def status_table():
 
 def page(path, title, body, depth):
     base = "../" * depth
-    nav = "".join(f"<a href='{base}{p}/'>{n}</a>" for p, n in [("install", "Install"), ("status", "Status"), ("help", "Help"), ("how-it-works", "How it works")])
+    nav = "".join(f"<a href='{base}{p}/'{' aria-current=page' if path.startswith(p) else ''}>{n}</a>" for p, n in [("install", "Install"), ("status", "Status"), ("help", "Help"), ("how-it-works", "How it works")])
     ld = ""
     if path == "index.html":
         ld = "<script type='application/ld+json'>" + json.dumps({
@@ -75,13 +78,15 @@ def page(path, title, body, depth):
 <meta name="description" content="{META}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{META}">
-<link rel="icon" href="{base}assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{base}assets/site.css">
+<meta name="theme-color" content="#0b140f">
+<link rel="icon" href="{base}assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="{base}assets/icon.png">
+<link rel="stylesheet" href="{base}assets/site.css?v={CSS_V}">
 {canonical}{ld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="{base or './'}">YeetShot</a><nav aria-label="Main">{nav}<a href="{REPO}">GitHub</a><a class="btn" href="{DL}">Download</a></nav></header>
+<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a href="{REPO}">GitHub</a><a class="btn" href="{DL}">Download</a></nav></div></header>
 <main id="main">
 {body}
 </main>
@@ -94,37 +99,59 @@ def page(path, title, body, depth):
 </html>
 """
     if path == "404.html":  # served from any address, so use root-relative links
-        doc = re.sub(r'''href=(["'])(?!https?:|#|/)(?:\./)?''', r'href=\1/', doc)
+        doc = re.sub(r'''(?<=[ <])(href|src)=(["'])(?!https?:|#|/)(?:\./)?''', r'\1=\2/', doc)
     f = OUT / path
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(doc)
 
 
+JOURNEY = "".join(f"<li class='{j['state'].split()[0].lower()}'><span>{j['step']}</span><b>{j['state']}</b></li>" for j in D["journey"])
 home = f"""
+<section class="hero">
+<div class="hero-text">
+<p class="tag">Test build {V} · free and open source</p>
 <h1>YeetShot</h1>
 <p class="lead">{ONE_LINE}</p>
-<p class="actions"><a class="btn" href="{DL}">Download for Xbox</a> <a class="btn alt" href="install/">Read the install guide</a></p>
+<p class="actions"><a class="btn big" href="{DL}">Download for Xbox</a> <a class="btn alt big" href="install/">Read the install guide</a></p>
 <p class="notice"><strong>Test build.</strong> The picture can still go black at Kokiri Forest. <a href="status/">See what works</a></p>
-<p class="small">Version {V}. The file is called <code>Longshot.msix</code>, and that is the right one: YeetShot is a fork of Longshot and kept the file name. <a href="{RELEASES}">All releases</a> · <a href="{NIGHTLY}">Try the nightly build</a> (for testers)</p>
+</div>
+<div class="shot" aria-hidden="true"><div class="float">
+<svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg>
+<img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
+</div></div>
+</section>
+<p class="small">The file is called <code>Longshot.msix</code>, and that is the right one: YeetShot is a fork of Longshot and kept the file name. <a href="{RELEASES}">All releases</a> · <a href="{NIGHTLY}">Try the nightly build</a> (for testers)</p>
+
+<h2>How far it gets today</h2>
+<ol class="journey">{JOURNEY}</ol>
+<p>Checked {D['last_checked']}. <a href="status/">Read the full status</a></p>
+
 <h2>How it goes</h2>
-<ol class="cards"><li><strong>Install the app</strong> on your console in Developer Mode.</li><li><strong>Add your own game files</strong> on a USB drive.</li><li><strong>Build and play</strong>, right on the console.</li></ol>
+<ol class="steps"><li><h3>Install the app</h3><p>On your console in Developer Mode, from a phone or PC.</p></li><li><h3>Add your own game files</h3><p>On a USB drive that you plug into the console.</p></li><li><h3>Build and play</h3><p>Right on the console. The first build takes 20 minutes to 2 hours.</p></li></ol>
+
 <h2>What you need</h2>
-<ul><li>An Xbox Series X or S in Developer Mode</li><li>A USB drive formatted as NTFS</li><li>Your own copy of the game</li><li>A phone or PC on the same network as the console</li></ul>
-<h2>Status in short</h2>
-<ul><li><strong>Works:</strong> installing, building on the console, picture, sound, controller, title screen, menus, opening movies.</li><li><strong>Open:</strong> Kokiri Forest and after it.</li><li><strong>Not known:</strong> whether the game can be played start to finish.</li></ul>
-<p><a href="status/">See what works</a></p>
+<ul class="need">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="1.5"/><path d="M10 6h4"/></svg><span>An Xbox Series X or S in <strong>Developer Mode</strong></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V2h6v7M11 5h2"/></svg><span>A USB drive formatted as <strong>NTFS</strong></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 2v4h6V2M9 17h6"/></svg><span><strong>Your own copy</strong> of the game</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>A phone or PC on the <strong>same network</strong></span></li>
+</ul>
+
 <h2>What the app does</h2>
 <div class="cards">
-<section><h3>Builds on the console</h3><p>The app compiles the game from your files. No PC build is needed.</p></section>
-<section><h3>Native Direct3D 12</h3><p>The game's drawing is translated to the console's own graphics system. It is not an emulator running the original machine code.</p></section>
-<section><h3>Made to fit 5 GB</h3><p><em>Optimise ROMFS</em> makes a smaller copy of your game files and never changes the original.</p></section>
-<section><h3>Looks after your saves</h3><p>Saves are copied to your USB drive when they change, and the newest 15 copies are kept.</p></section>
-<section><h3>16 languages</h3><p>Choose the language of the game's text in the launcher.</p></section>
-<section><h3>Settings from the sofa</h3><p>Everything in the launcher works with the controller.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L3 18l3 3 9.500-9.500"/></svg><h3>Builds on the console</h3><p>The app compiles the game from your files. No PC build is needed.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><h3>Native Direct3D 12</h3><p>The game's drawing is translated to the console's own graphics system. It is not an emulator running the original machine code.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg><h3>Made to fit 5 GB</h3><p><em>Optimise ROMFS</em> makes a smaller copy of your game files and never changes the original.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H4zM8 3v6h8V3M8 21v-7h9v7"/></svg><h3>Looks after your saves</h3><p>Saves are copied to your USB drive when they change, and the newest 15 copies are kept.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c-6 6-6 13 0 19 6-6 6-13 0-19"/></svg><h3>16 languages</h3><p>Choose the language of the game's text in the launcher.</p></section>
+<section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c4 0 5 4 5 8 0 4-3 4-5 1H7c-2 3-5 3-5-1 0-4 1-8 5-8zM8 10v4M6 12h4M16 11v.01M18 13v.01"/></svg><h3>Settings from the sofa</h3><p>Everything in the launcher works with the controller.</p></section>
 </div>
-<h2>Help the project</h2>
+
+<section class="call">
+<h2>Got a Dev Mode console? Help out</h2>
 <p>Reports from real consoles are what this project needs most, also when something works. Tell us your console, the YeetShot version, how far you got, and add the logs.</p>
-<p class="actions"><a class="btn alt" href="{NIGHTLY}">Try the nightly build</a> <a class="btn alt" href="{REPO}/issues">Report a problem</a> <a href="{REPO}">Contribute on GitHub</a></p>
+<p class="actions"><a class="btn" href="{NIGHTLY}">Try the nightly build</a> <a class="btn alt" href="{REPO}/issues">Report a problem</a> <a href="{REPO}">Contribute on GitHub</a></p>
+</section>
 """
 page("index.html", "YeetShot: Ocarina of Time on Xbox Series X|S (Developer Mode)", home, 0)
 
@@ -301,6 +328,7 @@ cred = f"""
 <pre>Hookshot: Copyright (C) 2026 NotRexed and the Hookshot contributors
 Longshot: Copyright (C) 2026 the Longshot contributors
 YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
+<p>The hookshot logo is Longshot's artwork, by the Longshot project.</p>
 <p><strong>One part is not under the GPL.</strong> The HookyMod files used by the ROMFS optimiser are under the HookyMod Noncommercial License 1.0, included with the author's permission.</p>
 <h2>Main credits</h2>
 <ul>{cl}<li>Microsoft DirectX-Headers, SDL, Opus, zstd, zbic, seedds/nxnative, zortos293/Lichii, the EPD Wiki, sostenesfreitas/ocarina-recomp, MythosOfs/Orchid</li><li>Everyone who sent fixes, and every player who sent logs</li></ul>

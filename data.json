@@ -44,5 +44,31 @@
       "label": "Not known",
       "detail": "Nobody has reported it."
     }
+  ],
+  "journey": [
+    {
+      "step": "Install",
+      "state": "Works"
+    },
+    {
+      "step": "Build on the console",
+      "state": "Works"
+    },
+    {
+      "step": "Title and menus",
+      "state": "Works"
+    },
+    {
+      "step": "Opening movies",
+      "state": "Works"
+    },
+    {
+      "step": "Kokiri Forest",
+      "state": "Open problem"
+    },
+    {
+      "step": "The whole game",
+      "state": "Not known"
+    }
   ]
 }
