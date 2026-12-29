@@ -602,4 +602,6 @@ if D.get("site_url"):
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
 (OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
+(OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
+(OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 print("Built", OUT)
