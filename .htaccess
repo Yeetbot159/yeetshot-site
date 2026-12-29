@@ -1,2 +1,5 @@
 ErrorDocument 404 /404.html
 RedirectMatch 404 /\.git
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?yeetshot\.com$ [NC]
+RewriteRule ^docs(/(.*))?$ https://docs.yeetshot.com/$2 [R=302,L]

@@ -1,1 +1,4 @@
 ErrorDocument 404 /404.html
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]
