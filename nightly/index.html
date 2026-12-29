@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b140f">
 <link rel="icon" href="../assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="stylesheet" href="../assets/site.css?v=7bcacad5">
+<link rel="stylesheet" href="../assets/site.css?v=69c7d1c7">
 <link rel='canonical' href='https://yeetshot.com/nightly/'><meta property='og:url' content='https://yeetshot.com/nightly/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
 </head>
 <body>
@@ -39,27 +39,8 @@ certificate and the app from the <strong>same</strong> release.</p>
 <p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Downloads</a> · <a href="../stable/">Stable</a> · <a href="../nightly/">Nightly</a> · <a href="../credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Downloads</a> · <a href="../stable/">Stable</a> · <a href="../nightly/">Nightly</a> · <a href="../credits/">Credits and licence</a> · <a href="../range/">Target practice</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
 </footer>
-<script>
-document.addEventListener("click", e => {  // hearts first, then Ko-fi
-  const a = e.target.closest('a[href="https://ko-fi.com/yeetbot159"]');
-  if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  e.preventDefault();
-  if (document.querySelector(".hearts")) return;
-  const b = a.getBoundingClientRect(), box = document.createElement("div");
-  box.className = "hearts"; box.setAttribute("aria-hidden", "true");
-  box.style.left = (e.clientX || b.left + b.width / 2) + "px"; box.style.top = (e.clientY || b.top + b.height / 2) + "px";
-  const heart = '<svg viewBox="0 0 24 24"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>';
-  box.innerHTML = heart.repeat(13);
-  document.body.append(box);
-  [...box.children].forEach((h, i) => {
-    const t = i / 12 * 6.28, d = 70 + i * 37 % 60, end = i ? `translate(${Math.cos(t) * d}px,${Math.sin(t) * d}px) rotate(${i * 47 % 80 - 40}deg) scale(${.6 + i % 3 * .25})` : "scale(4.5)";
-    h.animate([{transform: "scale(0)", opacity: 1}, {opacity: 1, offset: .6}, {transform: end, opacity: 0}], {duration: 800, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both"});
-  });
-  setTimeout(() => { location.href = a.href; }, 650);
-  setTimeout(() => box.remove(), 900);
-});
-</script>
+<script src="../assets/site.js?v=4b210a55"></script>
 </body>
 </html>
