@@ -1,0 +1,48 @@
+{
+  "site_url": "https://yeetshot.com",
+  "last_checked": "2026-12-29",
+  "xbox_stable": "4.0.46",
+  "open_issues": [
+    27,
+    29,
+    30,
+    31
+  ],
+  "status": [
+    {
+      "item": "Installing, finding the game files, making the smaller copy",
+      "label": "Works",
+      "detail": ""
+    },
+    {
+      "item": "Building the game on the console",
+      "label": "Works",
+      "detail": "On Series S and Series X. Reported times: 37 and 48 minutes for a first build, 11 minutes for a later one. Slow drives can take up to 2 hours."
+    },
+    {
+      "item": "Picture and sound",
+      "label": "Works",
+      "detail": "Since 4.0.41 on a Series X and 4.0.43 on a Series S."
+    },
+    {
+      "item": "Controller",
+      "label": "Works",
+      "detail": "In a game built with 4.0.40 or newer."
+    },
+    {
+      "item": "Title screen, menus, opening movies",
+      "label": "Works",
+      "detail": "Series S reports give 44 to 120 frames a second there, which says nothing about the rest of the game."
+    },
+    {
+      "item": "Kokiri Forest and everything after it",
+      "label": "Open problem",
+      "detail": "The picture can go black or stand still while the sound goes on. Two causes were found in players' logs. The graphics chip hung in the shader for the outdoor light: 4.0.46 replaces it, and a Series X got past that place. After it, the console never finished making some other shaders: 4.0.46 makes them much smaller, but that is not confirmed on a console yet. Newer fixes are in the nightly test build, also not confirmed."
+    },
+    {
+      "item": "The whole game, start to finish",
+      "label": "Not known",
+      "detail": "Nobody has reported it."
+    }
+  ]
+}
