@@ -350,5 +350,5 @@ if D.get("site_url"):
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
-(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\n")
+(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
 print("Built", OUT)
