@@ -8,14 +8,17 @@
 <meta property="og:title" content="Download YeetShot: stable and nightly">
 <meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
 <meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
 <link rel="icon" href="../assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="stylesheet" href="../assets/site.css?v=69c7d1c7">
+<link rel="stylesheet" href="../assets/site.css?v=da0f0d4c">
 <link rel='canonical' href='https://yeetshot.com/releases/'><meta property='og:url' content='https://yeetshot.com/releases/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../releases/' aria-current=page>Downloads</a><a href='../status/'>Status</a><a href='../help/'>Help</a><a href='../how-it-works/'>How it works</a><a class="wide" href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="love" href="https://ko-fi.com/yeetbot159"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>Support</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></div></header>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../releases/' aria-current=page>Downloads</a><a href='../status/'>Status</a><a href='../help/'>Help</a><a href='../how-it-works/'>How it works</a><a class="wide" href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><a class="love" href="https://ko-fi.com/yeetbot159"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></div></div></header>
 <main id="main">
 <div class='banner'><div><h1>Downloads</h1><p>Two versions: one to use, one to test.</p></div><img src='../assets/logo.webp' alt='' width='619' height='619'></div>
 <p>Not sure? Take <strong>stable</strong>. All files come straight from the project's GitHub releases.</p>
@@ -27,7 +30,7 @@
 <!--stats--><ul class='tiles'><li><b>569</b><span>downloads in all</span></li><li><b>18</b><span>of stable 4.0.46</span></li><li><b>0</b><span>of the newest nightly</span></li></ul><!--/stats-->
 <!--stats--><table class='bars'><caption>Downloads of the newest 12 releases</caption><thead><tr><th scope='col'>Version</th><th scope='col'>Downloads</th></tr></thead><tbody><tr title='4.0.46: 18 downloads'><th scope='row'>4.0.46</th><td><i style='width:85.7%'></i><span>18</span></td></tr><tr title='4.0.45: 13 downloads'><th scope='row'>4.0.45</th><td><i style='width:61.9%'></i><span>13</span></td></tr><tr title='4.0.44: 6 downloads'><th scope='row'>4.0.44</th><td><i style='width:28.6%'></i><span>6</span></td></tr><tr title='4.0.43: 12 downloads'><th scope='row'>4.0.43</th><td><i style='width:57.1%'></i><span>12</span></td></tr><tr title='4.0.42: 2 downloads'><th scope='row'>4.0.42</th><td><i style='width:9.5%'></i><span>2</span></td></tr><tr title='4.0.41: 21 downloads'><th scope='row'>4.0.41</th><td><i style='width:100.0%'></i><span>21</span></td></tr><tr title='4.0.40: 1 downloads'><th scope='row'>4.0.40</th><td><i style='width:4.8%'></i><span>1</span></td></tr><tr title='4.0.39: 12 downloads'><th scope='row'>4.0.39</th><td><i style='width:57.1%'></i><span>12</span></td></tr><tr title='4.0.38: 15 downloads'><th scope='row'>4.0.38</th><td><i style='width:71.4%'></i><span>15</span></td></tr><tr title='4.0.37: 12 downloads'><th scope='row'>4.0.37</th><td><i style='width:57.1%'></i><span>12</span></td></tr><tr title='4.0.36: 7 downloads'><th scope='row'>4.0.36</th><td><i style='width:33.3%'></i><span>7</span></td></tr><tr title='4.0.35: 6 downloads'><th scope='row'>4.0.35</th><td><i style='width:28.6%'></i><span>6</span></td></tr></tbody></table><p class='small'>68 older releases: 444 downloads together.</p><!--/stats-->
 <p class="small">Counted by GitHub, for the Xbox app only. A download is not a player: updates and repeat downloads count too. The nightly's count starts again with each new nightly, so the total leaves out the nightlies before this one.</p>
-<p><a href="https://github.com/Yeetbot159/Yeetshot/releases">All releases on GitHub</a>, older ones too.</p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot/releases">All releases on GitHub</a>, older ones too. Or see <a href="../history/">the version history</a>.</p>
 <section class="call kofi">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>
 <div><h2>Support YeetShot</h2>
@@ -41,8 +44,8 @@
 <p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Downloads</a> · <a href="../stable/">Stable</a> · <a href="../nightly/">Nightly</a> · <a href="../credits/">Credits and licence</a> · <a href="../range/">Target practice</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Downloads</a> · <a href="../stable/">Stable</a> · <a href="../nightly/">Nightly</a> · <a href="../credits/">Credits and licence</a> · <a href="../history/">Version history</a> · <a href="../stats/">Stats</a> · <a href="../range/">Target practice</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
 </footer>
-<script src="../assets/site.js?v=4b210a55"></script>
+<script src="../assets/site.js?v=dd876925"></script>
 </body>
 </html>
