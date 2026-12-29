@@ -182,5 +182,5 @@ def build(out, assets, sources, repo, notice, ver):
     (out / "assets/search.json").write_text(json.dumps(index, ensure_ascii=False))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{p}</loc></url>" for p in [""] + [q[0] + "/" for q in pages]) + "</urlset>")
-    (out / ".htaccess").write_text("ErrorDocument 404 /404.html\n")
+    (out / ".htaccess").write_text("ErrorDocument 404 /404.html\nRewriteEngine On\nRewriteCond %{HTTP:X-Forwarded-Proto} =http\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\n")
     print("Built", len(pages), "pages of documentation")

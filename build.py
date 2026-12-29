@@ -301,7 +301,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{REPO}">GitHub</a></nav><div class="tools"><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="{DL}">Download</a></div></div></header>
+<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{docs.URL}/">Docs</a><a class="wide" href="{REPO}">GitHub</a></nav><div class="tools"><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="{DL}">Download</a></div></div></header>
 <main id="main">
 {body}
 </main>
@@ -310,7 +310,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{docs.URL}/">Documentation</a> · <a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 <script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
@@ -457,7 +457,7 @@ install = f"""
 <p>From 4.0.46 on, the launcher says when a newer version is out and shows a code to scan with a phone. It cannot install the update by itself.</p>
 <h2>Saves</h2>
 <p>Saves are in the app's own storage. From 4.0.46 on they are copied to <code>Longshot\\save-backups</code> on the USB drive when the launcher starts and when you press Play, if they have changed. The newest 15 copies stay. If the app has no saves, as after an uninstall, it puts the newest copy back.</p>
-<p>Something wrong? Go to <a href="../help/">Help</a>.</p>
+<p>Something wrong? Go to <a href="../help/">Help</a>. Want every detail? Read <a href="https://docs.yeetshot.com/">the documentation</a>.</p>
 <script>
 (function(){var k='yeetshot-steps',on=[],b=[].slice.call(document.querySelectorAll('[data-step]')),t=document.querySelectorAll('.toc a');
 try{on=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
@@ -552,6 +552,7 @@ how = """
 </ol>
 <h2>Why it is hard</h2>
 <ul><li>5 GB for everything, on a game made for more.</li><li>The console's Direct3D 12 for apps is narrower than a PC's. It has no mesh shaders, which the game uses, so that work runs as compute shaders.</li><li>Some translated shaders are so large that the console's graphics driver stops or takes a minute on them. Much recent work is about making them smaller.</li></ul>
+<p><a href='https://docs.yeetshot.com/'>Read more in the documentation</a>, also for developers.</p>
 <h2>Where things are in the repository</h2>
 """ + table(["Folder", "What it is"], [[f"<code>{a}</code>", b] for a, b in [("xbox/app", "The launcher"), ("xbox/loader", "Loads the built game into the app"), ("host, host/uwp", "The original console's system calls, and their Xbox side"), ("gpu/d3d12, gpu/vk", "The Direct3D 12 and Vulkan renderers"), ("builder", "longshot-builder, in Rust"), ("game", "The game's Rust side and its mods"), ("docs", "For players, mod makers and developers"), ("tests", "Checks that need no game files")]]) + f'<p><a href="{REPO}">Code and contributing on GitHub</a></p>'
 page("how-it-works/index.html", "How YeetShot works", how, 1, "From your own game files to a native Xbox program, on the console itself.")
@@ -702,7 +703,8 @@ if D.get("site_url"):
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
-(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
+(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n"
+    "RewriteEngine On\nRewriteCond %{HTTP_HOST} ^(www\\.)?yeetshot\\.com$ [NC]\nRewriteRule ^docs(/(.*))?$ https://docs.yeetshot.com/$2 [R=302,L]\n")
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 if DOCS:

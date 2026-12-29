@@ -15,3 +15,9 @@ Source of <https://yeetshot.com>.
 `.github/workflows/publish.yml` runs every 15 minutes and on each push to `main`. It builds the site and, when something changed,
 commits the result to the `live` branch. Hostinger deploys that branch to yeetshot.com. Do not edit `live` by hand.
 Download numbers alone are published every 3 hours. If the releases or the README's status table cannot be read, the run fails and the live site stays as it is.
+
+## Documentation (docs.yeetshot.com)
+
+`docs.py` makes `public/docs` from the Markdown of the YeetShot repository; the subdomain serves that folder. The list at the top of `docs.py`
+says which page comes from which file and heading. A page whose heading is renamed is left out, with a warning in the Publish run.
+To build: `pip install -r requirements.txt`.
