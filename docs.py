@@ -52,6 +52,14 @@ WORDS = [
 ]
 
 
+ICONS = {  # one drawing for each page
+    "status": "M4 21V4M4 5h13l-3 4 3 4H4", "install": "M12 3v12M7 10l5 5 5-5M4 20h16", "launcher": "M7 7h10c4 0 5 4 5 8 0 4-3 4-5 1H7c-2 3-5 3-5-1 0-4 1-8 5-8zM8 10v4M6 12h4M17 11.500v.01",
+    "updating": "M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5", "troubleshooting": "M14 6a4.500 4.500 0 0 1 6-1l-3 3 1 2 2 1 3-3a4.500 4.500 0 0 1-6 5L8 21l-4-4 8-8a4.500 4.500 0 0 1 2-3z",
+    "glossary": "M4 19L9 5l5 14M6 14h6M16 13c1-2 5-2 5 1v5M21 15c-3 0-5 0-5 2s4 2 5 0", "how-it-works": "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+    "repository": "M3 6h6l2 2h10v11H3zM3 11h18", "contributing": "M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z",
+    "building": "M14 4l6 6-3 3-6-6zM12.500 8.500L3 18l3 3 9.500-9.500", "xbox": "M5 3h14v18H5zM9 7h6M12 16v.01", "d3d12": "M3 18l6-11 4 7 3-5 5 9zM17 5v.01", "d3d12-memory": "M4 7h16v10H4zM8 7v10M12 7v10M16 7v10M7 20v-3M12 20v-3M17 20v-3"}
+
+
 def slug(text):
     """The anchor GitHub gives a heading."""
     return re.sub(r"[^\w\- ]", "", text.lower().strip()).replace(" ", "-")
@@ -139,17 +147,17 @@ def build(out, assets, sources, repo, notice, ver):
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(assets, out / "assets", ignore=shutil.ignore_patterns("range.js"))
     template = (assets.parent / "docs.html").read_text()
-    index = [["Documentation", "", ""]]
+    index = [["Wiki front page", "", ""]]
 
-    def write(path, title, about, body, edit="", onpage="", current=""):
+    def write(path, title, about, body, edit="", onpage="", current="", top=""):
         base = "" if path in ("", "404.html") else "../"
         nav = "".join(f"<h2>{g}</h2><ul>" + "".join(f"<li><a href='{base}{q[0]}/'{' aria-current=page' if q[0] == current else ''}>{q[1]}</a></li>" for q in ps) + "</ul>" for g, ps in groups)
         url = f"{URL}/{path}"
         meta = "<meta name='robots' content='noindex'>" if path == "404.html" else f"<link rel='canonical' href='{url}'><meta property='og:url' content='{url}'><meta property='og:image' content='{URL}/assets/share.png'><meta name='twitter:card' content='summary_large_image'>"
-        full = "YeetShot documentation" if not path else f"{title} · YeetShot docs"
+        full = "YeetShot wiki" if not path else f"{title} · YeetShot wiki"
         doc = template
         for k, v in {"title": html.escape(full), "about": html.escape(about, True), "meta": meta, "nav": nav, "body": body, "edit": edit, "onpage": onpage, "notice": notice,
-                     "repo": repo, "site": SITE, "css": ver("site.css"), "docscss": ver("docs.css"), "js": ver("site.js"), "base": base, "home": base or "./"}.items():
+                     "repo": repo, "site": SITE, "css": ver("site.css"), "docscss": ver("docs.css"), "docsjs": ver("docs.js"), "top": top, "js": ver("site.js"), "base": base, "home": base or "./"}.items():
             doc = doc.replace("{{" + k + "}}", v)
         if path == "404.html":  # served from any address
             doc = re.sub(r'''(?<=[ <])(href|src)=(["'])(?!https?:|#|/)(?:\./)?''', r'\1=\2/', doc)
@@ -170,17 +178,26 @@ def build(out, assets, sources, repo, notice, ver):
         heads = re.findall(r"<h2 id=\"([^\"]*)\">(.*?)</h2>", body)
         onpage = "<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul>" + "".join(f"<li><a href='#{i}'>{plain(h)}</a></li>" for i, h in heads) + "</ul></nav>" if len(heads) > 1 else ""
         turn = "".join(f"<a class='{c}' href='../{q[0]}/'><small>{w}</small>{q[1]}</a>" for c, w, q in [("prev", "Before", pages[n - 1] if n else None), ("next", "Next", pages[n + 1] if n + 1 < len(pages) else None)] if q)
-        write(p[0] + "/", p[1], p[2], f"<h1>{p[1]}</h1><p class='lead'>{p[2]}</p>{body}", edit + f"<nav class='turn' aria-label='Pages'>{turn}</nav>", onpage, p[0])
+        write(p[0] + "/", p[1], p[2], f"<h1><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='{ICONS[p[0]]}'/></svg>{p[1]}</h1><p class='lead'>{p[2]}</p>{body}", edit + f"<nav class='turn' aria-label='Pages'>{turn}</nav>", onpage, p[0])
         index.append([p[1], p[0] + "/", ""])
         found = re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body) + re.findall(r"<dt[^>]*>(.*?)</dt>", body) + re.findall(r"<tr>\s*<td[^>]*><strong>(.*?)</strong>", body)
         index += [[plain(h), p[0] + "/", p[1]] for h in found]
 
-    cards = "".join(f"<h2>{g}</h2><div class='cards'>" + "".join(f"<section><h3><a href='{q[0]}/'>{q[1]}</a></h3><p>{q[2]}</p></section>" for q in ps) + "</div>" for g, ps in groups)
-    write("", "Documentation", "How to install, use and understand YeetShot, the experimental Xbox Series X|S port. Follows the project's own repository.",
-          f"<h1>YeetShot documentation</h1><p class='lead'>How to install it, use it and understand it. New here? Start with the <a href='install/'>install guide</a>.</p><p class='notice'><strong>Test build, not a finished port.</strong> You need your own copy of the game. <a href='status/'>See where it stands</a></p>{cards}")
+    cards = "".join(f"<h2>{g}</h2><div class='cards'>" + "".join(f"<section data-page='{q[0]}'><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='{ICONS[q[0]]}'/></svg><h3><a href='{q[0]}/'>{q[1]}</a></h3><p>{q[2]}</p></section>" for q in ps) + "</div>" for g, ps in groups)
+    top = """<section class="hero">
+<div class="lights" aria-hidden="true">""" + "<i></i>" * 9 + """</div>
+<div class="hero-text"><h1>YeetShot wiki</h1>
+<p class="lead">How to install it, use it and understand it.</p>
+<p><button class="ask" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>What are you looking for?<kbd>/</kbd></button></p>
+<p class="actions"><a class="btn big" href="install/">Start here: install guide</a> <a class="btn alt big" href="troubleshooting/">Fix a problem</a></p>
+<p class="notice"><strong>Test build, not a finished port.</strong> You need your own copy of the game. <a href="status/">See where it stands</a></p></div>
+<div class="shot" aria-hidden="true"><div class="float"><svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg><img src="assets/logo.webp" alt="" width="619" height="619"></div></div>
+</section>"""
+    log = "<section class='log' hidden><h2>Your reading log</h2><p><b></b> <button class='mini' type='button'>Start again</button></p><div class='rail' aria-hidden='true'><i></i></div></section>"
+    write("", "Wiki", "How to install, use and understand YeetShot, the experimental Xbox Series X|S port. Follows the project's own repository.", log + cards, top=top)
     write("404.html", "Page not found", "Page not found", "<h1>Page not found</h1><p>The hook missed. Pick a page from the list, or press <kbd>/</kbd> to search.</p>")
     (out / "assets/search.json").write_text(json.dumps(index, ensure_ascii=False))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{p}</loc></url>" for p in [""] + [q[0] + "/" for q in pages]) + "</urlset>")
-    (out / ".htaccess").write_text("ErrorDocument 404 /404.html\nRewriteEngine On\nRewriteCond %{HTTP:X-Forwarded-Proto} =http\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\n")
+    (out / ".htaccess").write_text("ErrorDocument 404 /404.html\nRewriteEngine On\nRewriteCond %{HTTP_HOST} !^docs\\. [NC]\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\nRewriteCond %{HTTP:X-Forwarded-Proto} =http\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\n")
     print("Built", len(pages), "pages of documentation")

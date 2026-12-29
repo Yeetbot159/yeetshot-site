@@ -16,7 +16,7 @@ Source of <https://yeetshot.com>.
 commits the result to the `live` branch. Hostinger deploys that branch to yeetshot.com. Do not edit `live` by hand.
 Download numbers alone are published every 3 hours. If the releases or the README's status table cannot be read, the run fails and the live site stays as it is.
 
-## Documentation (docs.yeetshot.com)
+## Wiki (docs.yeetshot.com, and wiki.yeetshot.com leads there)
 
 `docs.py` makes `public/docs` from the Markdown of the YeetShot repository; the subdomain serves that folder. The list at the top of `docs.py`
 says which page comes from which file and heading. A page whose heading is renamed is left out, with a warning in the Publish run.

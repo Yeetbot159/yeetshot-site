@@ -267,7 +267,7 @@ def page(path, title, body, depth, sub=""):
     if path != "index.html":  # the striped strip behind each page's heading
         body = re.sub(r"\s*<h1>(.*?)</h1>", lambda m: f"<div class='banner'><div><h1>{m[1]}</h1>{f'<p>{sub}</p>' if sub else ''}</div>"
                       f"<img src='{base}assets/logo.webp' alt='' width='619' height='619'></div>", body, count=1)
-    nav = "".join(f"<a href='{base}{p}/'{' aria-current=page' if path.startswith(p) or p == 'releases' and path.startswith(('stable', 'nightly')) else ''}>{n}</a>" for p, n in [("install", "Install"), ("releases", "Downloads"), ("status", "Status"), ("help", "Help"), ("how-it-works", "How it works")])
+    nav = "".join(f"<a{' class=wide' if p == 'how-it-works' else ''} href='{base}{p}/'{' aria-current=page' if path.startswith(p) or p == 'releases' and path.startswith(('stable', 'nightly')) else ''}>{n}</a>" for p, n in [("install", "Install"), ("releases", "Downloads"), ("status", "Status"), ("help", "Help"), ("how-it-works", "How it works")])
     ld = ""
     if path == "index.html":
         ld = "<script type='application/ld+json'>" + json.dumps({
@@ -301,7 +301,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{docs.URL}/">Docs</a><a class="wide" href="{REPO}">GitHub</a></nav><div class="tools"><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="{DL}">Download</a></div></div></header>
+<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wiki" href="{docs.URL}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2.5 4.500v14C6 18 9 18 12 20c3-2 6-2 9.500-1.500v-14C18 4 15 4 12 6zM12 6v14"/><path class="leaf" d="M12 6c3-2 6-2 9.500-1.500v14C18 18 15 18 12 20z"/></svg>Wiki</a><a class="wide" href="{REPO}">GitHub</a></nav><div class="tools"><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="{DL}">Download</a></div></div></header>
 <main id="main">
 {body}
 </main>
@@ -310,7 +310,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{docs.URL}/">Documentation</a> · <a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{docs.URL}/">Wiki</a> · <a href="{base}how-it-works/">How it works</a> · <a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 <script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
@@ -347,6 +347,9 @@ SUPPORT = f"""<section class="call kofi">
 <p>YeetShot is free. If you like the work, you can leave Yeetbot159 a tip. It buys no extra downloads or features.</p></div>
 <a class="btn big" href="{KOFI}">Support on Ko-fi</a>
 </section>"""
+SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
+    ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
+    ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
 home = f"""
 <section class="hero">
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -394,6 +397,11 @@ home = f"""
 <section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c-6 6-6 13 0 19 6-6 6-13 0-19"/></svg><h3>16 languages</h3><p>Choose the language of the game's text in the launcher.</p></section>
 <section><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c4 0 5 4 5 8 0 4-3 4-5 1H7c-2 3-5 3-5-1 0-4 1-8 5-8zM8 10v4M6 12h4M16 11v.01M18 13v.01"/></svg><h3>Settings from the sofa</h3><p>Everything in the launcher works with the controller.</p></section>
 </div>
+
+<h2>The wiki</h2>
+<p>Every detail in one place, and it follows the project by itself. Take a book from the shelf.</p>
+{SHELF}
+<p class="actions"><a class="btn wiki" href="{docs.URL}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2.5 4.500v14C6 18 9 18 12 20c3-2 6-2 9.500-1.500v-14C18 4 15 4 12 6zM12 6v14"/><path class="leaf" d="M12 6c3-2 6-2 9.500-1.500v14C18 18 15 18 12 20z"/></svg>Open the wiki</a></p>
 
 <section class="call">
 <h2>Got a Dev Mode console? Help out</h2>
@@ -457,7 +465,7 @@ install = f"""
 <p>From 4.0.46 on, the launcher says when a newer version is out and shows a code to scan with a phone. It cannot install the update by itself.</p>
 <h2>Saves</h2>
 <p>Saves are in the app's own storage. From 4.0.46 on they are copied to <code>Longshot\\save-backups</code> on the USB drive when the launcher starts and when you press Play, if they have changed. The newest 15 copies stay. If the app has no saves, as after an uninstall, it puts the newest copy back.</p>
-<p>Something wrong? Go to <a href="../help/">Help</a>. Want every detail? Read <a href="https://docs.yeetshot.com/">the documentation</a>.</p>
+<p>Something wrong? Go to <a href="../help/">Help</a>. Want every detail? Read <a href="https://docs.yeetshot.com/">the wiki</a>.</p>
 <script>
 (function(){var k='yeetshot-steps',on=[],b=[].slice.call(document.querySelectorAll('[data-step]')),t=document.querySelectorAll('.toc a');
 try{on=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
@@ -552,7 +560,7 @@ how = """
 </ol>
 <h2>Why it is hard</h2>
 <ul><li>5 GB for everything, on a game made for more.</li><li>The console's Direct3D 12 for apps is narrower than a PC's. It has no mesh shaders, which the game uses, so that work runs as compute shaders.</li><li>Some translated shaders are so large that the console's graphics driver stops or takes a minute on them. Much recent work is about making them smaller.</li></ul>
-<p><a href='https://docs.yeetshot.com/'>Read more in the documentation</a>, also for developers.</p>
+<p><a href='https://docs.yeetshot.com/'>Read more in the wiki</a>, also for developers.</p>
 <h2>Where things are in the repository</h2>
 """ + table(["Folder", "What it is"], [[f"<code>{a}</code>", b] for a, b in [("xbox/app", "The launcher"), ("xbox/loader", "Loads the built game into the app"), ("host, host/uwp", "The original console's system calls, and their Xbox side"), ("gpu/d3d12, gpu/vk", "The Direct3D 12 and Vulkan renderers"), ("builder", "longshot-builder, in Rust"), ("game", "The game's Rust side and its mods"), ("docs", "For players, mod makers and developers"), ("tests", "Checks that need no game files")]]) + f'<p><a href="{REPO}">Code and contributing on GitHub</a></p>'
 page("how-it-works/index.html", "How YeetShot works", how, 1, "From your own game files to a native Xbox program, on the console itself.")
@@ -623,7 +631,7 @@ YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
 <ul>{cl}<li>Microsoft DirectX-Headers, SDL, Opus, zstd, zbic, seedds/nxnative, zortos293/Lichii, the EPD Wiki, sostenesfreitas/ocarina-recomp, MythosOfs/Orchid</li><li>Everyone who sent fixes, and every player who sent logs</li></ul>
 <p>The complete list is in <a href="{REPO}#credits">the README's Credits</a>.</p>
 <h2>Privacy</h2>
-<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide, your best score in target practice, and light or dark mode stay in your own browser. The <a href="../stats/">stats page</a> asks GitHub for the newest commits, so GitHub sees that visit. The web host may keep ordinary server logs.</p>
+<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide, your best score in target practice, light or dark mode, and the wiki pages you have read stay in your own browser. The <a href="../stats/">stats page</a> asks GitHub for the newest commits, so GitHub sees that visit. The web host may keep ordinary server logs.</p>
 <h2>Trademarks</h2>
 <p>{NOTICE}</p>
 """
@@ -703,8 +711,7 @@ if D.get("site_url"):
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
-(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n"
-    "RewriteEngine On\nRewriteCond %{HTTP_HOST} ^(www\\.)?yeetshot\\.com$ [NC]\nRewriteRule ^docs(/(.*))?$ https://docs.yeetshot.com/$2 [R=302,L]\n")
+(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 if DOCS:
