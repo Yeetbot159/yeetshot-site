@@ -67,7 +67,22 @@ def read_status(readme):
     return {"status": rows, "journey": journey, "limits": limits, "open_issues": sorted({int(n) for n in re.findall(r"/issues/(\d+)", forest)})}
 
 
+def read_commits():
+    """Day, time and title of every commit of the last 14 days, newest first."""
+    if os.environ.get("COMMITS_FILE"):
+        raw = json.loads(pathlib.Path(os.environ["COMMITS_FILE"]).read_text())
+    else:
+        raw, since = [], (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=13)).strftime("%Y-%m-%dT00:00:00Z")
+        for n in range(1, 21):
+            part = json.loads(github(f"commits?since={since}&per_page=100&page={n}"))
+            raw += part
+            if len(part) < 100:
+                break
+    return [(c["commit"]["committer"]["date"], c["commit"]["message"].split("\n")[0]) for c in raw]
+
+
 STABLE = NIGHTLY = None
+COMMITS = []
 live = []
 try:  # GitHub knows the newest of everything; data.json is a sample for when it cannot be read
     live = read_releases()
@@ -76,6 +91,7 @@ try:  # GitHub knows the newest of everything; data.json is a sample for when it
     D["xbox_stable"] = STABLE["tag_name"][len("xbox-v"):]
     readme, D["last_checked"] = read_readme()
     D.update(read_status(readme))
+    COMMITS = read_commits()
     print("Read from GitHub:", D["xbox_stable"], "and", NIGHTLY and NIGHTLY["name"])
 except Exception as e:
     if os.environ.get("CI"):  # never publish the sample, it may be older than the live site
@@ -250,6 +266,9 @@ def page(path, title, body, depth, sub=""):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{META}">
 <meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.getItem("yeetshot-theme"); }} catch (e) {{}} }})() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
 <link rel="icon" href="{base}assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="{base}assets/icon.png">
 <link rel="stylesheet" href="{base}assets/site.css?v={ver('site.css')}">
@@ -257,7 +276,7 @@ def page(path, title, body, depth, sub=""):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{REPO}">GitHub</a><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg>Support</a><a class="btn" href="{DL}">Download</a></nav></div></header>
+<header><div class="bar"><a class="brand" href="{base or './'}"><img src="{base}assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main">{nav}<a class="wide" href="{REPO}">GitHub</a></nav><div class="tools"><a class="love" href="{KOFI}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HEART}"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="{DL}">Download</a></div></div></header>
 <main id="main">
 {body}
 </main>
@@ -266,7 +285,7 @@ def page(path, title, body, depth, sub=""):
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 <script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
@@ -331,6 +350,7 @@ home = f"""
 <p class="small">The file is called <code>Longshot.msix</code>, and that is the right one: YeetShot is a fork of Longshot and kept the file name. A console needs only that file, not the certificate.</p>
 
 {tiles()}
+<p><a href="stats/">More stats: commits today, downloads per version</a></p>
 
 <h2>What you need</h2>
 <ul class="need">
@@ -531,7 +551,7 @@ releases = f"""
 {tiles()}
 {chart()}
 <p class="small">Counted by GitHub, for the Xbox app only. A download is not a player: updates and repeat downloads count too. The nightly's count starts again with each new nightly, so the total leaves out the nightlies before this one.</p>
-<p><a href="{RELEASES}">All releases on GitHub</a>, older ones too.</p>
+<p><a href="{RELEASES}">All releases on GitHub</a>, older ones too. Or see <a href="../history/">the version history</a>.</p>
 {SUPPORT}
 """
 page("releases/index.html", "Download YeetShot: stable and nightly", releases, 1, "Two versions: one to use, one to test.")
@@ -586,7 +606,7 @@ YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
 <ul>{cl}<li>Microsoft DirectX-Headers, SDL, Opus, zstd, zbic, seedds/nxnative, zortos293/Lichii, the EPD Wiki, sostenesfreitas/ocarina-recomp, MythosOfs/Orchid</li><li>Everyone who sent fixes, and every player who sent logs</li></ul>
 <p>The complete list is in <a href="{REPO}#credits">the README's Credits</a>.</p>
 <h2>Privacy</h2>
-<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide stay in your own browser. The web host may keep ordinary server logs.</p>
+<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide your best score in target practice, and light or dark mode stay in your own browser. The <a href="../stats/">stats page</a> asks GitHub for the newest commits, so GitHub sees that visit. The web host may keep ordinary server logs.</p>
 <h2>Trademarks</h2>
 <p>{NOTICE}</p>
 """
@@ -596,18 +616,73 @@ page("404.html", "Page not found: YeetShot", "<h1>Page not found</h1><p>The hook
 
 page("range/index.html", "Target practice - YeetShot", f"""
 <h1>Target practice</h1>
-<p>Hook as many targets as you can in 30 seconds. Gold ones give 3 points, and hits in a row multiply, up to 5 times.</p>
+<p>Hook as many targets as you can in 30 seconds. Gold gives 3 points, green gives 3 more seconds, and hits in a row multiply, up to 5 times.</p>
 <div class="range"><canvas id="range" tabindex="0" aria-label="Target practice game. Left and right arrows aim, space fires."></canvas><button id="go" class="btn big" type="button" hidden>Start</button></div>
 <p id="score" role="status"></p>
+<p><button id="sound" class="mini" type="button" aria-pressed="false">Sound: off</button></p>
 <p class="small">Mouse or touch: point and press. Keyboard: arrow keys aim, space fires. This is a little game of this website. It is not part of YeetShot and has nothing from the real game in it.</p>
 <script src="../assets/range.js?v={ver('range.js')}"></script>
 """, 1, "A break while your game builds.")
 
+
+def history():
+    """Every stable release, newest first, made from the releases themselves."""
+    def row(r):
+        day = datetime.date.fromisoformat(r["published_at"][:10])
+        heads = re.findall(r"<summary>(.*?)</summary>", notes(r["body"] or ""))
+        more = f" and {len(heads) - 4} more" if len(heads) > 4 else ""
+        return (f"<li><time datetime='{day}'>{day.day} {day:%B %Y}</time><h3>{html.escape(version(r['tag_name']))}</h3>"
+                + (f"<p>{' · '.join(re.sub('<[^>]*>', '', h) for h in heads[:4])}{more}</p>" if heads else "")
+                + f"<p class='small'>{stats(f'{count(r):,} downloads · ')}<a href='{html.escape(r['html_url'], True)}'>On GitHub</a></p></li>")
+    done = sorted((r for r in XBOX if r is not NIGHTLY), key=lambda r: r["published_at"], reverse=True)
+    if not done:
+        return f"<p>See <a href='{RELEASES}'>the releases on GitHub</a>.</p>"
+    old = f"<details><summary>{len(done) - 12} older releases</summary><ol class='tl'>{''.join(map(row, done[12:]))}</ol></details>" if len(done) > 12 else ""
+    return f"<ol class='tl'>{''.join(map(row, done[:12]))}</ol>{old}"
+
+
+def commit_chart():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    days = [today - datetime.timedelta(days=n) for n in range(14)]
+    n = {d: sum(c[0][:10] == str(d) for c in COMMITS) for d in days}
+    top = max(list(n.values()) + [1])
+    return ("<table class='bars'><caption>Commits per day, last 14 days (UTC)</caption><thead><tr><th scope='col'>Day</th><th scope='col'>Commits</th></tr></thead><tbody>"
+            + "".join(f"<tr><th scope='row'>{d:%a} {d.day} {d:%b}</th><td><i style='width:{n[d] / top * 100:.1f}%'></i><span>{n[d]}</span></td></tr>" for d in days) + "</tbody></table>")
+
+
+stat = f"""
+<h1>Stats</h1>
+<h2>Work on YeetShot</h2>
+<ul class="tiles" id="work" data-week="{len([c for c in COMMITS if c[0][:10] > str((datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).date())])}">
+<li hidden><b id="today">0</b><span>commits today</span></li><li><b>{len([c for c in COMMITS if c[0][:10] > str((datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).date())])}</b><span>commits in 7 days</span></li><li><b>{len([x for x in XBOX if x is not NIGHTLY])}</b><span>Xbox releases so far</span></li></ul>
+<p id="newest" hidden></p>
+{commit_chart() if COMMITS else ""}
+<p class="small">"Today" is counted from midnight on your clock and read from GitHub when you open this page. The other numbers come from the site's last update. Commits cover the whole YeetShot repository. <a href="{REPO}/commits">See them on GitHub</a></p>
+<h2>Downloads</h2>
+{tiles()}
+{chart()}
+<p class="small">Counted by GitHub, for the Xbox app only. Updates and repeat downloads count too.</p>
+"""
+page("stats/index.html", "Stats: YeetShot", stat, 1, "Commits and downloads, straight from GitHub.")
+page("history/index.html", "Version history: YeetShot", f"<h1>Version history</h1><p>Every release of the Xbox app, and what it was about. New here? <a href='../stable/'>Get {V}</a>.</p>{history()}", 1, "How YeetShot got here.")
+
+# what the quick search looks through: the headings of every page
+index = []
+for f in sorted(OUT.glob("**/index.html")):
+    doc, where = f.read_text(), str(f.parent.relative_to(OUT)).replace(".", "")
+    main, plain = doc[doc.index("<main"):doc.index("</main>")], lambda h: html.unescape(re.sub("<[^>]*>", "", h)).strip()
+    name = plain(re.search(r"<h1>(.*?)</h1>", main)[1])
+    index.append([name, where and where + "/", ""])
+    if where != "history":
+        index += [[plain(re.sub(r"<span class='num'>.*?</span>", "", h)), where and where + "/", name] for h in re.findall(r"<(?:h2|h3|summary)[^>]*>(.*?)</(?:h2|h3|summary)>", main)]
+SEARCH = json.dumps(index, ensure_ascii=False)
+
 (OUT / "assets").mkdir(parents=True, exist_ok=True)
 shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True)
+(OUT / "assets/search.json").write_text(SEARCH)
 robots = "User-agent: *\nAllow: /\n"
 if D.get("site_url"):
-    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/", "range/"])
+    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/", "history/", "stats/", "range/"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
