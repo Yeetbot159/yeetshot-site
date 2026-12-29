@@ -180,7 +180,7 @@ def stats(text):
     return f"<!--stats-->{text}<!--/stats-->" if live else ""
 
 
-XBOX = [r for r in live if not r["draft"] and any(a["name"].endswith(".msix") for a in r["assets"])]
+XBOX = [r for r in live if not r["draft"] and "xbox" in r["tag_name"] and any(a["name"].endswith(".msix") for a in r["assets"])]
 TOTAL = sum(map(count, XBOX))
 
 
@@ -257,9 +257,11 @@ def page(path, title, body, depth, sub=""):
 <main id="main">
 {body}
 </main>
+<div class="reel" aria-hidden="true"><i></i></div>
 <footer>
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
 <p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a></p>
 </footer>
 </body>
@@ -292,6 +294,7 @@ certificate and the app from the <strong>same</strong> release.</p>"""
 JOURNEY = "".join(f"<li class='{j['state'].split()[0].lower()}'><span>{j['step']}</span><b>{j['state']}</b></li>" for j in D["journey"])
 home = f"""
 <section class="hero">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="hero-text">
 <p class="tag">Test build {V} · free and open source</p>
 <h1>YeetShot</h1>
@@ -304,6 +307,19 @@ home = f"""
 <img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
 </div></div>
 </section>
+<script>
+(() => {{  // the hookshot aims at the pointer, and fires when clicked
+  const hero = document.querySelector(".hero"), shot = document.querySelector(".shot");
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  hero.addEventListener("pointermove", e => {{
+    if (e.pointerType !== "mouse") return;
+    const b = shot.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / innerWidth, y = (e.clientY - b.top - b.height / 2) / innerHeight;
+    shot.style.rotate = Math.max(-9, Math.min(9, (x + y) * 14)) + "deg";
+  }});
+  hero.addEventListener("pointerleave", () => shot.style.rotate = "");
+  shot.addEventListener("click", () => {{ shot.classList.remove("again"); void shot.offsetWidth; shot.classList.add("again"); }});
+}})();
+</script>
 
 <h2>How far it gets today</h2>
 <ol class="journey">{JOURNEY}</ol>
