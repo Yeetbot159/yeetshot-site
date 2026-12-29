@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YeetShot: Ocarina of Time on Xbox Series X|S (Developer Mode)</title>
+<meta name="description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta property="og:title" content="YeetShot: Ocarina of Time on Xbox Series X|S (Developer Mode)">
+<meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<link rel='canonical' href='https://yeetshot.com/'><meta property='og:url' content='https://yeetshot.com/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'><script type='application/ld+json'>{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "YeetShot", "operatingSystem": "Xbox Series X|S (Developer Mode)", "softwareVersion": "4.0.46", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="./">YeetShot</a><nav aria-label="Main"><a href='install/'>Install</a><a href='status/'>Status</a><a href='help/'>Help</a><a href='how-it-works/'>How it works</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></header>
+<main id="main">
+
+<h1>YeetShot</h1>
+<p class="lead">Ocarina of Time on Xbox Series X|S in Developer Mode, built on your console from your own copy of the game.</p>
+<p class="actions"><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download for Xbox</a> <a class="btn alt" href="install/">Read the install guide</a></p>
+<p class="notice"><strong>Test build.</strong> The picture can still go black at Kokiri Forest. <a href="status/">See what works</a></p>
+<p class="small">Version 4.0.46. The file is called <code>Longshot.msix</code>, and that is the right one: YeetShot is a fork of Longshot and kept the file name. <a href="https://github.com/Yeetbot159/Yeetshot/releases">All releases</a> · <a href="https://github.com/Yeetbot159/Yeetshot/releases/tag/xbox-nightly">Try the nightly build</a> (for testers)</p>
+<h2>How it goes</h2>
+<ol class="cards"><li><strong>Install the app</strong> on your console in Developer Mode.</li><li><strong>Add your own game files</strong> on a USB drive.</li><li><strong>Build and play</strong>, right on the console.</li></ol>
+<h2>What you need</h2>
+<ul><li>An Xbox Series X or S in Developer Mode</li><li>A USB drive formatted as NTFS</li><li>Your own copy of the game</li><li>A phone or PC on the same network as the console</li></ul>
+<h2>Status in short</h2>
+<ul><li><strong>Works:</strong> installing, building on the console, picture, sound, controller, title screen, menus, opening movies.</li><li><strong>Open:</strong> Kokiri Forest and after it.</li><li><strong>Not known:</strong> whether the game can be played start to finish.</li></ul>
+<p><a href="status/">See what works</a></p>
+<h2>What the app does</h2>
+<div class="cards">
+<section><h3>Builds on the console</h3><p>The app compiles the game from your files. No PC build is needed.</p></section>
+<section><h3>Native Direct3D 12</h3><p>The game's drawing is translated to the console's own graphics system. It is not an emulator running the original machine code.</p></section>
+<section><h3>Made to fit 5 GB</h3><p><em>Optimise ROMFS</em> makes a smaller copy of your game files and never changes the original.</p></section>
+<section><h3>Looks after your saves</h3><p>Saves are copied to your USB drive when they change, and the newest 15 copies are kept.</p></section>
+<section><h3>16 languages</h3><p>Choose the language of the game's text in the launcher.</p></section>
+<section><h3>Settings from the sofa</h3><p>Everything in the launcher works with the controller.</p></section>
+</div>
+<h2>Help the project</h2>
+<p>Reports from real consoles are what this project needs most, also when something works. Tell us your console, the YeetShot version, how far you got, and add the logs.</p>
+<p class="actions"><a class="btn alt" href="https://github.com/Yeetbot159/Yeetshot/releases/tag/xbox-nightly">Try the nightly build</a> <a class="btn alt" href="https://github.com/Yeetbot159/Yeetshot/issues">Report a problem</a> <a href="https://github.com/Yeetbot159/Yeetshot">Contribute on GitHub</a></p>
+
+</main>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="launcher/">Launcher</a> · <a href="releases/">Releases</a> · <a href="credits/">Credits and licence</a></p>
+</footer>
+</body>
+</html>

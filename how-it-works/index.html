@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How YeetShot works</title>
+<meta name="description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta property="og:title" content="How YeetShot works">
+<meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel='canonical' href='https://yeetshot.com/how-it-works/'><meta property='og:url' content='https://yeetshot.com/how-it-works/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="../">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../status/'>Status</a><a href='../help/'>Help</a><a href='../how-it-works/'>How it works</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></header>
+<main id="main">
+
+<h1>How it works</h1>
+<pre>your romfs + exefs
+   -> longshot-builder      ARM code to C, C to x86-64
+   -> longshot_game.dll     stays on your drive
+   -> the YeetShot app      files, sound, controller, memory,
+                            and Direct3D 12 for the picture</pre>
+<ol>
+<li><strong>The app holds no game.</strong> It carries the launcher, the renderer, and the tools that build the game.</li>
+<li><strong>The builder</strong> translates the game's ARM code to C and compiles it for the console's processor. The result stays on your drive.</li>
+<li><strong>The loader</strong> brings that file into the app, since Windows does not load a program library from a USB drive into a store-style app.</li>
+<li><strong>The host</strong> stands in for the original console's system: files, saves, sound, controllers, threads and memory.</li>
+<li><strong>The renderer</strong> replays the game's drawing on Direct3D 12, and translates the game's shaders on the console.</li>
+</ol>
+<h2>Why it is hard</h2>
+<ul><li>5 GB for everything, on a game made for more.</li><li>The console's Direct3D 12 for apps is narrower than a PC's. It has no mesh shaders, which the game uses, so that work runs as compute shaders.</li><li>Some translated shaders are so large that the console's graphics driver stops or takes a minute on them. Much recent work is about making them smaller.</li></ul>
+<h2>Where things are in the repository</h2>
+<table><thead><tr><th scope='col'>Folder</th><th scope='col'>What it is</th></tr></thead><tbody><tr><td data-label='Folder'><code>xbox/app</code></td><td data-label='What it is'>The launcher</td></tr><tr><td data-label='Folder'><code>xbox/loader</code></td><td data-label='What it is'>Loads the built game into the app</td></tr><tr><td data-label='Folder'><code>host, host/uwp</code></td><td data-label='What it is'>The original console's system calls, and their Xbox side</td></tr><tr><td data-label='Folder'><code>gpu/d3d12, gpu/vk</code></td><td data-label='What it is'>The Direct3D 12 and Vulkan renderers</td></tr><tr><td data-label='Folder'><code>builder</code></td><td data-label='What it is'>longshot-builder, in Rust</td></tr><tr><td data-label='Folder'><code>game</code></td><td data-label='What it is'>The game's Rust side and its mods</td></tr><tr><td data-label='Folder'><code>docs</code></td><td data-label='What it is'>For players, mod makers and developers</td></tr><tr><td data-label='Folder'><code>tests</code></td><td data-label='What it is'>Checks that need no game files</td></tr></tbody></table><p><a href="https://github.com/Yeetbot159/Yeetshot">Code and contributing on GitHub</a></p>
+</main>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Releases</a> · <a href="../credits/">Credits and licence</a></p>
+</footer>
+</body>
+</html>

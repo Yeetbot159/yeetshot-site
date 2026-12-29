@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YeetShot status: what works</title>
+<meta name="description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta property="og:title" content="YeetShot status: what works">
+<meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel='canonical' href='https://yeetshot.com/status/'><meta property='og:url' content='https://yeetshot.com/status/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="../">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../status/'>Status</a><a href='../help/'>Help</a><a href='../how-it-works/'>How it works</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></header>
+<main id="main">
+
+<h1>Where it stands</h1>
+<p class="notice">This is a test build, not a finished port.</p>
+<p>Last checked: <time datetime="2026-12-29">2026-12-29</time>. The source of truth is "Where it stands" in the <a href="https://github.com/Yeetbot159/Yeetshot#readme">README</a>.</p>
+<table><thead><tr><th scope='col'>On the console</th><th scope='col'>State</th></tr></thead><tbody><tr><td data-label='On the console'>Installing, finding the game files, making the smaller copy</td><td data-label='State'><strong>Works.</strong> </td></tr><tr><td data-label='On the console'>Building the game on the console</td><td data-label='State'><strong>Works.</strong> On Series S and Series X. Reported times: 37 and 48 minutes for a first build, 11 minutes for a later one. Slow drives can take up to 2 hours.</td></tr><tr><td data-label='On the console'>Picture and sound</td><td data-label='State'><strong>Works.</strong> Since 4.0.41 on a Series X and 4.0.43 on a Series S.</td></tr><tr><td data-label='On the console'>Controller</td><td data-label='State'><strong>Works.</strong> In a game built with 4.0.40 or newer.</td></tr><tr><td data-label='On the console'>Title screen, menus, opening movies</td><td data-label='State'><strong>Works.</strong> Series S reports give 44 to 120 frames a second there, which says nothing about the rest of the game.</td></tr><tr><td data-label='On the console'>Kokiri Forest and everything after it</td><td data-label='State'><strong>Open problem.</strong> The picture can go black or stand still while the sound goes on. Two causes were found in players' logs. The graphics chip hung in the shader for the outdoor light: 4.0.46 replaces it, and a Series X got past that place. After it, the console never finished making some other shaders: 4.0.46 makes them much smaller, but that is not confirmed on a console yet. Newer fixes are in the nightly test build, also not confirmed.</td></tr><tr><td data-label='On the console'>The whole game, start to finish</td><td data-label='State'><strong>Not known.</strong> Nobody has reported it.</td></tr></tbody></table>
+<h2>The open problem</h2>
+<p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in <a href='https://github.com/Yeetbot159/Yeetshot/issues/27'>issue 27</a>, <a href='https://github.com/Yeetbot159/Yeetshot/issues/29'>issue 29</a>, <a href='https://github.com/Yeetbot159/Yeetshot/issues/30'>issue 30</a>, <a href='https://github.com/Yeetbot159/Yeetshot/issues/31'>issue 31</a>. Version 4.1.0 waits until someone confirms on a real console that the forest shows and stays. It has no date.</p>
+<h2>Known limits</h2>
+<ul>
+<li>A Developer Mode app gets about 5 GB for processor and graphics together. The game was made for a machine with more.</li>
+<li>The first start is slow, and new areas can stutter or show pieces late the first time, while the console makes the game's shaders.</li>
+<li>A few of the game's largest shaders are more than the console's graphics driver can take, and are left out. Something can be missing from the picture.</li>
+<li>Direct3D 12 does not answer the game's questions about what is hidden, so it draws more than it has to.</li>
+<li>No DLSS, FSR, XeSS or ray tracing on the Xbox. Those belong to the Vulkan renderer on a PC.</li>
+<li>Xbox One is not supported. The app is not in the Microsoft Store and does not run on a console in Retail mode.</li>
+</ul>
+
+</main>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Releases</a> · <a href="../credits/">Credits and licence</a></p>
+</footer>
+</body>
+</html>

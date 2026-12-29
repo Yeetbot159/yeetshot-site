@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YeetShot launcher reference</title>
+<meta name="description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta property="og:title" content="YeetShot launcher reference">
+<meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel='canonical' href='https://yeetshot.com/launcher/'><meta property='og:url' content='https://yeetshot.com/launcher/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="../">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../status/'>Status</a><a href='../help/'>Help</a><a href='../how-it-works/'>How it works</a><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></header>
+<main id="main">
+
+<h1>Launcher</h1>
+<p><strong>LB / RB</strong> switch tabs, the <strong>D-pad</strong> moves, <strong>left / right</strong> change a value, <strong>A</strong> selects.</p>
+<h2>Play tab</h2>
+<table><thead><tr><th scope='col'>Row</th><th scope='col'>What it does</th></tr></thead><tbody><tr><td data-label='Row'>Console</td><td data-label='What it does'>The console and the memory it gives the app</td></tr><tr><td data-label='Row'>Mode</td><td data-label='What it does'>Auto, Series S or Series X: the graphics settings the game starts with</td></tr><tr><td data-label='Row'>Renderer</td><td data-label='What it does'>Direct3D 12, the only one in the releases</td></tr><tr><td data-label='Row'>ROMFS folder, ExeFS folder</td><td data-label='What it does'>The game files to use</td></tr><tr><td data-label='Row'>Build storage</td><td data-label='What it does'>External (USB), or Internal, which is deleted with the app</td></tr><tr><td data-label='Row'>Game language</td><td data-label='What it does'>One of 16, or as set in the game</td></tr><tr><td data-label='Row'>Overlay</td><td data-label='What it does'>Off, FPS, or FPS with CPU, GPU, RAM and VRAM</td></tr><tr><td data-label='Row'>Optimise ROMFS</td><td data-label='What it does'>Makes the smaller copy</td></tr><tr><td data-label='Row'>Build / Update / Play</td><td data-label='What it does'>Compile the game, bring it up to date, start it</td></tr></tbody></table>
+<h2>The two modes</h2>
+<table><thead><tr><th scope='col'>Setting</th><th scope='col'>Series S</th><th scope='col'>Series X</th></tr></thead><tbody><tr><td data-label='Setting'>Quality preset</td><td data-label='Series S'>Minimum</td><td data-label='Series X'>Low</td></tr><tr><td data-label='Setting'>3D drawn at (of output size)</td><td data-label='Series S'>50 %</td><td data-label='Series X'>75 %</td></tr><tr><td data-label='Setting'>Frame rate cap</td><td data-label='Series S'>60</td><td data-label='Series X'>60</td></tr></tbody></table>
+<p>The cap is a limit, not a promise. The output size is 1280x720 unless changed, and goes up to 2048x1152. <strong>Auto uses the Series S mode on a Series X too</strong> when the console gives the app 5 GB, as Developer Mode does.</p>
+<h2>Graphics and Advanced tabs</h2>
+<p>These hold memory and quality settings chosen for 5 GB. Leave them alone, or change one at a time; <strong>Y</strong> puts them back. <a href="https://github.com/Yeetbot159/Yeetshot#the-launcher-row-by-row">Full list</a>.</p>
+<h2>Languages</h2>
+<p>English (US, UK), French (France, Canada), German, Italian, Spanish (Spain, Latin America), Portuguese (Brazil), Dutch, Polish, Russian, Japanese, Korean, Chinese (Simplified, Traditional).</p>
+
+</main>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Releases</a> · <a href="../credits/">Credits and licence</a></p>
+</footer>
+</body>
+</html>
