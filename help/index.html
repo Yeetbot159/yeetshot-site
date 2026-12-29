@@ -10,12 +10,12 @@
 <meta name="theme-color" content="#0b140f">
 <link rel="icon" href="../assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="stylesheet" href="../assets/site.css?v=4d229c4b">
+<link rel="stylesheet" href="../assets/site.css?v=7bcacad5">
 <link rel='canonical' href='https://yeetshot.com/help/'><meta property='og:url' content='https://yeetshot.com/help/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../releases/'>Downloads</a><a href='../status/'>Status</a><a href='../help/' aria-current=page>Help</a><a href='../how-it-works/'>How it works</a><a class="wide" href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></div></header>
+<header><div class="bar"><a class="brand" href="../"><img src="../assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main"><a href='../install/'>Install</a><a href='../releases/'>Downloads</a><a href='../status/'>Status</a><a href='../help/' aria-current=page>Help</a><a href='../how-it-works/'>How it works</a><a class="wide" href="https://github.com/Yeetbot159/Yeetshot">GitHub</a><a class="love" href="https://ko-fi.com/yeetbot159"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>Support</a><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.0.46/Longshot.msix">Download</a></nav></div></header>
 <main id="main">
 <div class='banner'><div><h1>Help</h1><p>Find your problem, or learn what to send.</p></div><img src='../assets/logo.webp' alt='' width='619' height='619'></div>
 <div class="warn" role="note"><p><strong>Never run a command that somebody posts in an issue as a "fix".</strong> One such command, posted there, was malware.</p></div>
@@ -43,5 +43,25 @@ s.addEventListener('input',function(){var t=s.value.trim().toLowerCase(),n=0;q.f
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
 <p><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="../launcher/">Launcher</a> · <a href="../releases/">Downloads</a> · <a href="../stable/">Stable</a> · <a href="../nightly/">Nightly</a> · <a href="../credits/">Credits and licence</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
 </footer>
+<script>
+document.addEventListener("click", e => {  // hearts first, then Ko-fi
+  const a = e.target.closest('a[href="https://ko-fi.com/yeetbot159"]');
+  if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  e.preventDefault();
+  if (document.querySelector(".hearts")) return;
+  const b = a.getBoundingClientRect(), box = document.createElement("div");
+  box.className = "hearts"; box.setAttribute("aria-hidden", "true");
+  box.style.left = (e.clientX || b.left + b.width / 2) + "px"; box.style.top = (e.clientY || b.top + b.height / 2) + "px";
+  const heart = '<svg viewBox="0 0 24 24"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>';
+  box.innerHTML = heart.repeat(13);
+  document.body.append(box);
+  [...box.children].forEach((h, i) => {
+    const t = i / 12 * 6.28, d = 70 + i * 37 % 60, end = i ? `translate(${Math.cos(t) * d}px,${Math.sin(t) * d}px) rotate(${i * 47 % 80 - 40}deg) scale(${.6 + i % 3 * .25})` : "scale(4.5)";
+    h.animate([{transform: "scale(0)", opacity: 1}, {opacity: 1, offset: .6}, {transform: end, opacity: 0}], {duration: 800, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both"});
+  });
+  setTimeout(() => { location.href = a.href; }, 650);
+  setTimeout(() => box.remove(), 900);
+});
+</script>
 </body>
 </html>
