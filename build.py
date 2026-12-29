@@ -18,28 +18,72 @@ def newest(releases, prefix, file):
     return max(found, key=lambda r: r["published_at"])
 
 
-def read_releases():
-    if os.environ.get("RELEASES_FILE"):  # a saved answer, to try the site without GitHub
-        return json.loads(pathlib.Path(os.environ["RELEASES_FILE"]).read_text())
-    req = urllib.request.Request("https://api.github.com/repos/Yeetbot159/Yeetshot/releases?per_page=100")
+def github(path, accept="application/vnd.github+json"):
+    req = urllib.request.Request("https://api.github.com/repos/Yeetbot159/Yeetshot/" + path, headers={"Accept": accept})
     if os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r)
+        return r.read().decode()
+
+
+def read_releases():
+    if os.environ.get("RELEASES_FILE"):  # a saved answer, to try the site without GitHub
+        return json.loads(pathlib.Path(os.environ["RELEASES_FILE"]).read_text())
+    found = []
+    for n in range(1, 11):
+        part = json.loads(github(f"releases?per_page=100&page={n}"))
+        found += part
+        if len(part) < 100:
+            break
+    return found
+
+
+def read_readme():
+    """The README's text and the day it last changed."""
+    if os.environ.get("README_FILE"):
+        return pathlib.Path(os.environ["README_FILE"]).read_text(), D["last_checked"]
+    commit = json.loads(github("commits?path=README.md&per_page=1"))[0]
+    return github("readme", "application/vnd.github.raw+json"), commit["commit"]["committer"]["date"][:10]
+
+
+def read_status(readme):
+    """The status table, the progress line and the known limits, from the README's "Where it stands"."""
+    part = re.search(r"^## Where it stands\n(.*?)(?=^## )", readme, re.S | re.M)[1]
+    rows = []
+    for item, text in re.findall(r"^\| *(.+?) *\| *(.+?) *\|$", part, re.M)[2:]:
+        plain = text.replace("*", "")
+        label = "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Not known" if plain.startswith("Nobody") else "See details"
+        detail = re.sub(r"^(\*\*)?(Works|Open)\b[.:]?(\*\*)?[.:]?\s*", "", text)
+        rows.append({"item": item, "label": label, "detail": detail[:1].upper() + detail[1:]})
+    journey = []
+    for step, word in [("Install", "installing"), ("Build on the console", "building"), ("Title and menus", "title screen"),
+                       ("Opening movies", "opening"), ("Kokiri Forest", "kokiri"), ("The whole game", "whole game")]:
+        state = next((x["label"] for x in rows if word in x["item"].lower()), None)
+        if not state:
+            raise LookupError(f"the README's status table has no row about: {word}")
+        journey.append({"step": step, "state": state})
+    forest = next(x["detail"] for x in rows if "kokiri" in x["item"].lower())
+    limits = part.split("**Known limits**")[1].split("\n\nWhat each version")[0]
+    return {"status": rows, "journey": journey, "limits": limits, "open_issues": sorted({int(n) for n in re.findall(r"/issues/(\d+)", forest)})}
 
 
 STABLE = NIGHTLY = None
-try:  # GitHub knows the newest versions; data.json is the fallback when it cannot be read
+live = []
+try:  # GitHub knows the newest of everything; data.json is a sample for when it cannot be read
     live = read_releases()
     STABLE = newest(live, "xbox-v", "Longshot.msix")
     NIGHTLY = next((r for r in live if r["tag_name"] == "xbox-nightly" and not r["draft"]), None)
     D["xbox_stable"] = STABLE["tag_name"][len("xbox-v"):]
-    print("Versions read from GitHub:", D["xbox_stable"], "and", NIGHTLY and NIGHTLY["name"])
+    readme, D["last_checked"] = read_readme()
+    D.update(read_status(readme))
+    print("Read from GitHub:", D["xbox_stable"], "and", NIGHTLY and NIGHTLY["name"])
 except Exception as e:
-    if os.environ.get("CI"):  # never publish the fallback, it may be older than the live site
+    if os.environ.get("CI"):  # never publish the sample, it may be older than the live site
         raise
-    print("GitHub could not be read, using the version in data.json:", e)
+    print("GitHub could not be read, using data.json:", e)
 
+FOREST_OPEN = any(j["step"] == "Kokiri Forest" and j["state"] != "Works" for j in D["journey"])
+WARNING = "The picture can still go black at Kokiri Forest." if FOREST_OPEN else "This is not a finished port."
 V = D["xbox_stable"]
 _n = re.search(r"\d+(?:\.\d+){2,3}", (NIGHTLY or {}).get("name") or "")
 NV = _n.group() if _n else ""
@@ -127,6 +171,35 @@ META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in D
 CSS_V = hashlib.sha256((ROOT / "assets/site.css").read_bytes()).hexdigest()[:8]  # new address when the styles change
 
 
+def count(release):
+    return sum(a.get("download_count", 0) for a in (release or {}).get("assets", []) if a["name"].endswith(".msix"))
+
+
+def stats(text):
+    """Marks numbers that change all the time: only_stats.py looks for these marks."""
+    return f"<!--stats-->{text}<!--/stats-->" if live else ""
+
+
+XBOX = [r for r in live if not r["draft"] and any(a["name"].endswith(".msix") for a in r["assets"])]
+TOTAL = sum(map(count, XBOX))
+
+
+def tiles():
+    t = [(TOTAL, "downloads in all"), (count(STABLE), f"of stable {V}"), (count(NIGHTLY), "of the newest nightly")]
+    return stats("<ul class='tiles'>" + "".join(f"<li><b>{n:,}</b><span>{x}</span></li>" for n, x in t) + "</ul>")
+
+
+def chart():
+    """Downloads of each version, newest first. A real table, so it reads without the bars."""
+    done = sorted((r for r in XBOX if r is not NIGHTLY), key=lambda r: r["published_at"], reverse=True)
+    rows = [(r["tag_name"].removeprefix("xbox-v"), count(r)) for r in done[:12]]
+    top = max([n for _, n in rows] + [1])
+    body = "".join(f"<tr title='{html.escape(v, True)}: {n:,} downloads'><th scope='row'>{html.escape(v)}</th><td><i style='width:{n / top * 100:.1f}%'></i><span>{n:,}</span></td></tr>" for v, n in rows)
+    older = sum(count(r) for r in done[12:])
+    more = f"<p class='small'>{len(done) - 12} older versions: {older:,} downloads together.</p>" if len(done) > 12 else ""
+    return stats(f"<table class='bars'><caption>Downloads of the newest {len(rows)} stable versions</caption><thead><tr><th scope='col'>Version</th><th scope='col'>Downloads</th></tr></thead><tbody>{body}</tbody></table>{more}")
+
+
 def table(head, rows):
     """Table that stacks into labelled blocks on a phone."""
     h = "".join(f"<th scope='col'>{c}</th>" for c in head)
@@ -135,7 +208,7 @@ def table(head, rows):
 
 
 def status_table():
-    return table(["On the console", "State"], [[s["item"], f"<strong class='pill {s['label'].split()[0].lower()}'>{s['label']}</strong> {s['detail']}"] for s in D["status"]])
+    return table(["On the console", "State"], [[inline(s["item"]), f"<strong class='pill {s['label'].split()[0].lower()}'>{s['label']}</strong> {inline(s['detail'])}"] for s in D["status"]])
 
 
 def page(path, title, body, depth, sub=""):
@@ -218,7 +291,7 @@ home = f"""
 <h1>YeetShot</h1>
 <p class="lead">{ONE_LINE}</p>
 <p class="actions"><a class="btn big" href="{DL}">Download for Xbox</a> <a class="btn alt big" href="install/">Read the install guide</a></p>
-<p class="notice"><strong>Test build.</strong> The picture can still go black at Kokiri Forest. <a href="status/">See what works</a></p>
+<p class="notice"><strong>Test build.</strong> {WARNING} <a href="status/">See what works</a></p>
 </div>
 <div class="shot" aria-hidden="true"><div class="float">
 <svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg>
@@ -228,7 +301,7 @@ home = f"""
 
 <h2>How far it gets today</h2>
 <ol class="journey">{JOURNEY}</ol>
-<p>Checked {D['last_checked']}. <a href="status/">Read the full status</a></p>
+<p>From the project's README, last changed {D['last_checked']}. <a href="status/">Read the full status</a></p>
 
 <h2>How it goes</h2>
 <ol class="steps"><li><h3>Install the app</h3><p>On your console in Developer Mode, from a phone or PC.</p></li><li><h3>Add your own game files</h3><p>On a USB drive that you plug into the console.</p></li><li><h3>Build and play</h3><p>Right on the console. The first build takes 20 minutes to 2 hours.</p></li></ol>
@@ -236,6 +309,8 @@ home = f"""
 <h2>Pick your version</h2>
 {channels("")}
 <p class="small">The file is called <code>Longshot.msix</code>, and that is the right one: YeetShot is a fork of Longshot and kept the file name. A console needs only that file, not the certificate.</p>
+
+{tiles()}
 
 <h2>What you need</h2>
 <ul class="need">
@@ -329,21 +404,15 @@ issues = ", ".join(f"<a href='{REPO}/issues/{n}'>issue {n}</a>" for n in D["open
 status = f"""
 <h1>Where it stands</h1>
 <p class="notice">This is a test build, not a finished port.</p>
-<p>Last checked: <time datetime="{D['last_checked']}">{D['last_checked']}</time>. The source of truth is "Where it stands" in the <a href="{REPO}#readme">README</a>.</p>
+<p>This page follows "Where it stands" in <a href="{REPO}#where-it-stands">the project's README</a>, last changed <time datetime="{D['last_checked']}">{D['last_checked']}</time>.</p>
 <ol class="journey">{JOURNEY}</ol>
 <h2>In detail</h2>
 {status_table()}
-<h2>The open problem</h2>
-<p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in {issues}. Version 4.1.0 waits until someone confirms on a real console that the forest shows and stays. It has no date.</p>
+<p>Frame rates in a menu or a movie say nothing about the rest of the game.</p>
+{f"<h2>The open problem</h2><p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in {issues}.{' Version 4.1.0 waits until someone confirms on a real console that the forest shows and stays. It has no date.' if V.startswith('4.0.') else ''}</p>" if FOREST_OPEN else ""}
 <h2>Known limits</h2>
-<ul>
-<li>A Developer Mode app gets about 5 GB for processor and graphics together. The game was made for a machine with more.</li>
-<li>The first start is slow, and new areas can stutter or show pieces late the first time, while the console makes the game's shaders.</li>
-<li>A few of the game's largest shaders are more than the console's graphics driver can take, and are left out. Something can be missing from the picture.</li>
-<li>Direct3D 12 does not answer the game's questions about what is hidden, so it draws more than it has to.</li>
-<li>No DLSS, FSR, XeSS or ray tracing on the Xbox. Those belong to the Vulkan renderer on a PC.</li>
-<li>Xbox One is not supported. The app is not in the Microsoft Store and does not run on a console in Retail mode.</li>
-</ul>
+{notes(D["limits"])}
+<p>Xbox One is not supported, and the app does not run on a console in Retail mode.</p>
 """
 page("status/index.html", "YeetShot status: what works", status, 1, "What players have reported from real consoles, and what is still open.")
 
@@ -436,6 +505,10 @@ releases = f"""
 <h2>Which file do I need?</h2>
 {table(["File", "What it is for"], [["<code>Longshot.msix</code>", "The YeetShot app. This is all a console needs. It kept Longshot's file name."], ["<code>LongshotXbox.cer</code>", "The app's certificate, for a Windows PC. A console does not need it."], ["<code>SHA256SUMS</code>", "To check that a download arrived whole."]])}
 <p><a class="btn alt" href="../install/">Read the install guide</a></p>
+<h2>Download stats</h2>
+{tiles()}
+{chart()}
+<p class="small">Counted by GitHub, for the Xbox app only. A download is not a player: updates and repeat downloads count too. The nightly's count starts again with each new nightly, so the total leaves out the nightlies before this one.</p>
 <p><a href="{RELEASES}">All releases on GitHub</a>, older ones too.</p>
 """
 page("releases/index.html", "Download YeetShot: stable and nightly", releases, 1, "Two versions: one to use, one to test.")
@@ -455,7 +528,7 @@ def release_page(release, name, version, tag, msix, cer, intro):
 <h1>{name} {version}</h1>
 {intro}
 <p class="actions"><a class="btn big" href="{msix}">Download Longshot.msix</a> <a class="btn alt big" href="{cer}">Download the certificate</a></p>
-<p class="small">{f"Files from {date}. " if date else ""}<a href="{RELEASES}/tag/{tag}">See it on GitHub</a></p>
+<p class="small">{f"Files from {date}. " if date else ""}{stats(f"Downloaded {count(release):,} times. ")}<a href="{RELEASES}/tag/{tag}">See it on GitHub</a></p>
 <h2>Install or update</h2>
 <p>Add <code>Longshot.msix</code> in the console's Device Portal, over the version you have. <a href="../install/">The install guide</a> shows each step. <strong>Do not uninstall YeetShot first</strong>: that deletes its settings and saves.</p>
 <h2>Files</h2>
@@ -468,10 +541,10 @@ def release_page(release, name, version, tag, msix, cer, intro):
 
 
 page("stable/index.html", f"YeetShot stable {V} for Xbox", release_page(STABLE, "Stable", V, f"xbox-v{V}", DL, CER,
-     '<p class="notice">Still a test build: the picture can go black at Kokiri Forest. <a href="../status/">See what works</a></p>'), 1, "The version for most people.")
+     f'<p class="notice">Still a test build. {WARNING} <a href="../status/">See what works</a></p>'), 1, "The version for most people.")
 page("nightly/index.html", "YeetShot nightly for Xbox", release_page(NIGHTLY, "Nightly", NV, "xbox-nightly", NDL, NCER,
      f"""<p class="notice"><strong>For testers.</strong> It passed the automatic checks, and usually nobody has run it on a console yet. Want the safer choice? Take <a href="../stable/">stable</a>.</p>
-<p>Right now the project needs to know one thing most: does Kokiri Forest show, and stay? <a href="{REPO}/issues">Tell us either way</a>, with your console, the version{f" ({NV})" if NV else ""} and the logs. <a href="../help/">Which logs?</a></p>"""), 1, "The newest fixes, built automatically when the code changes.")
+<p>{"Right now the project needs to know one thing most: does Kokiri Forest show, and stay?" if FOREST_OPEN else "Does it work for you?"} <a href="{REPO}/issues">Tell us either way</a>, with your console, the version{f" ({NV})" if NV else ""} and the logs. <a href="../help/">Which logs?</a></p>"""), 1, "The newest fixes, built automatically when the code changes.")
 
 credits = [("NotRexed", "Hookshot, where all of this began, and the a64-kit tools"), ("The Longshot contributors (Magic Bean team)", "the recompiler, the Vulkan renderer, the mods and the in-game menu"),
            ("nyannoying", "the first Direct3D 12 renderer, written for Longshot"), ("Eden and Eglantine", "the shader recompiler"), ("suyu", "graphics decoders and the AArch64 translator"),

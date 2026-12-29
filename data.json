@@ -70,5 +70,6 @@
       "step": "The whole game",
       "state": "Not known"
     }
-  ]
+  ],
+  "limits": "- **Memory is the hard part.** The console gives an app in Developer Mode about 5 GB."
 }

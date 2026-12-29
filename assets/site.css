@@ -97,6 +97,22 @@ main:has(.banner){padding-top:0}
 .relnotes li{margin:.4rem 0}
 summary{line-height:1.4}
 details>:last-child{margin-bottom:1rem}
+/* download numbers */
+.tiles{list-style:none;padding:0;margin:1.5rem 0;display:flex;flex-wrap:wrap;gap:1rem 3rem}
+.tiles b{display:block;font-size:2.4rem;line-height:1.1;font-weight:800}
+.tiles span{color:var(--quiet)}
+.bars{max-width:46rem}
+.bars,.bars caption{display:block}
+.bars caption{text-align:left;font-weight:700;padding-bottom:.6rem}
+.bars thead{position:absolute;left:-999rem}
+.bars tr{display:flex;align-items:center;border:0;padding:.2rem 0}
+.bars tbody{display:block}
+.bars tr:hover{background:#ffffff0a}
+.bars th{flex:0 0 6.5rem;border:0;padding:0;font-weight:400;overflow-wrap:anywhere}
+.bars td{flex:1;display:flex;align-items:center;gap:.5rem;border:0;padding:0 3.5rem 0 0}
+.bars td::before{display:none!important}
+.bars i{flex:none;height:1.1rem;min-width:2px;background:#7f9d53;border-radius:0 4px 4px 0}
+.bars td span{margin-right:-3.5rem}
 /* install guide */
 kbd{display:inline-block;min-width:1.7em;padding:0 .45em;text-align:center;font:inherit;font-weight:800;border:2px solid var(--quiet);border-radius:1em;background:var(--raised);line-height:1.35}
 .toc{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:2rem 0 0;padding:.6rem 0;background:#0b140ff5}

@@ -2,13 +2,15 @@
 
 Source of <https://yeetshot.com>.
 
-- `data.json`: status table, "last checked" date and fallback version. Edit this when the project's README changes.
-- `build.py`: page texts and layout. `python3 build.py` writes the site to `public/` and reads the releases from GitHub. Needs only Python 3.
-  It reads the stable and the nightly release, with their notes, sizes and checksums. `RELEASES_FILE=answer.json` uses a saved answer instead.
+- `build.py`: page texts and layout. `python3 build.py` writes the site to `public/`. Needs only Python 3. From GitHub it reads:
+  - the stable and nightly releases: version, notes, sizes, checksums, download counts
+  - "Where it stands" in the YeetShot README: the status table, the progress line and the known limits
+- `data.json`: the site's address, and sample data for a build without GitHub. Not used for the published status.
+- `only_stats.py`: tells whether only the download numbers changed.
 - `assets/`: styles, icon, share picture and font (Atkinson Hyperlegible Next, licence in `assets/fonts/OFL.txt`).
 
 ## Publishing
 
-`.github/workflows/publish.yml` runs every hour and on each push to `main`. It builds the site and, when something changed,
+`.github/workflows/publish.yml` runs every 15 minutes and on each push to `main`. It builds the site and, when something changed,
 commits the result to the `live` branch. Hostinger deploys that branch to yeetshot.com. Do not edit `live` by hand.
-If GitHub's releases cannot be read, the run fails and the live site stays as it is.
+Download numbers alone are published every 3 hours. If the releases or the README's status table cannot be read, the run fails and the live site stays as it is.
