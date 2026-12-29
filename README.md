@@ -6,4 +6,8 @@ Source of <https://yeetshot.com>.
 - `build.py`: page texts and layout. `python3 build.py` writes the site to `public/` and reads the newest version from GitHub. Needs only Python 3.
 - `assets/`: styles, icon, share picture and font (Atkinson Hyperlegible Next, licence in `assets/fonts/OFL.txt`).
 
-To publish, upload the contents of `public/` to the website's `public_html`.
+## Publishing
+
+`.github/workflows/publish.yml` runs every hour and on each push to `main`. It builds the site and, when something changed,
+commits the result to the `live` branch. Hostinger deploys that branch to yeetshot.com. Do not edit `live` by hand.
+If GitHub's releases cannot be read, the run fails and the live site stays as it is.

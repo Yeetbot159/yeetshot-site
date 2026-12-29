@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
-import json, pathlib, re, shutil, html, urllib.request
+import json, os, pathlib, re, shutil, html, urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
@@ -9,19 +9,26 @@ REPO = "https://github.com/Yeetbot159/Yeetshot"
 RELEASES = REPO + "/releases"
 
 
-def newest(releases, prefix):
-    """Version of the newest published release whose tag starts with prefix, or None."""
-    found = [r for r in releases if r["tag_name"].startswith(prefix) and not r["draft"] and not r["prerelease"]]
-    return max(found, key=lambda r: r["published_at"])["tag_name"][len(prefix):] if found else None
+def newest(releases, prefix, file):
+    """Version of the newest published release with this tag prefix that holds the file."""
+    found = [r for r in releases if r["tag_name"].startswith(prefix) and not r["draft"] and not r["prerelease"]
+             and any(a["name"] == file for a in r["assets"])]
+    if not found:
+        raise LookupError(f"no {prefix} release with {file}")
+    return max(found, key=lambda r: r["published_at"])["tag_name"][len(prefix):]
 
 
-try:  # GitHub knows the newest versions; data.json is the fallback when it cannot be read
-    with urllib.request.urlopen("https://api.github.com/repos/Yeetbot159/Yeetshot/releases?per_page=100", timeout=20) as r:
-        live = json.load(r)
-    D["xbox_stable"] = newest(live, "xbox-v") or D["xbox_stable"]
-    print("Versions read from GitHub")
+try:  # GitHub knows the newest version; data.json is the fallback when it cannot be read
+    req = urllib.request.Request("https://api.github.com/repos/Yeetbot159/Yeetshot/releases?per_page=100")
+    if os.environ.get("GITHUB_TOKEN"):
+        req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
+    with urllib.request.urlopen(req, timeout=20) as r:
+        D["xbox_stable"] = newest(json.load(r), "xbox-v", "Longshot.msix")
+    print("Version read from GitHub:", D["xbox_stable"])
 except Exception as e:
-    print("GitHub could not be read, using the versions in data.json:", e)
+    if os.environ.get("CI"):  # never publish the fallback, it may be older than the live site
+        raise
+    print("GitHub could not be read, using the version in data.json:", e)
 
 V = D["xbox_stable"]
 DL = f"{RELEASES}/download/xbox-v{V}/Longshot.msix"
