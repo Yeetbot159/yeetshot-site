@@ -5,6 +5,7 @@ import docs
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
+shutil.rmtree(OUT / "docs", ignore_errors=True)  # made anew at the end, and not for the website's own search
 D = json.loads((ROOT / "data.json").read_text())
 REPO = "https://github.com/Yeetbot159/Yeetshot"
 RELEASES = REPO + "/releases"
