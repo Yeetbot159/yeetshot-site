@@ -170,7 +170,9 @@ ONE_LINE = "Ocarina of Time on Xbox Series X|S in Developer Mode, built on your 
 META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included."
 
 
-CSS_V = hashlib.sha256((ROOT / "assets/site.css").read_bytes()).hexdigest()[:8]  # new address when the styles change
+def ver(name):
+    """Part of the file's address, so browsers fetch it again when it changes."""
+    return hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
 def count(release):
@@ -250,7 +252,7 @@ def page(path, title, body, depth, sub=""):
 <meta name="theme-color" content="#0b140f">
 <link rel="icon" href="{base}assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="{base}assets/icon.png">
-<link rel="stylesheet" href="{base}assets/site.css?v={CSS_V}">
+<link rel="stylesheet" href="{base}assets/site.css?v={ver('site.css')}">
 {canonical}{ld}
 </head>
 <body>
@@ -264,28 +266,9 @@ def page(path, title, body, depth, sub=""):
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
-<script>
-document.addEventListener("click", e => {{  // hearts first, then Ko-fi
-  const a = e.target.closest('a[href="{KOFI}"]');
-  if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  e.preventDefault();
-  if (document.querySelector(".hearts")) return;
-  const b = a.getBoundingClientRect(), box = document.createElement("div");
-  box.className = "hearts"; box.setAttribute("aria-hidden", "true");
-  box.style.left = (e.clientX || b.left + b.width / 2) + "px"; box.style.top = (e.clientY || b.top + b.height / 2) + "px";
-  const heart = '<svg viewBox="0 0 24 24"><path d="{HEART}"/></svg>';
-  box.innerHTML = heart.repeat(13);
-  document.body.append(box);
-  [...box.children].forEach((h, i) => {{
-    const t = i / 12 * 6.28, d = 70 + i * 37 % 60, end = i ? `translate(${{Math.cos(t) * d}}px,${{Math.sin(t) * d}}px) rotate(${{i * 47 % 80 - 40}}deg) scale(${{.6 + i % 3 * .25}})` : "scale(4.5)";
-    h.animate([{{transform: "scale(0)", opacity: 1}}, {{opacity: 1, offset: .6}}, {{transform: end, opacity: 0}}], {{duration: 800, easing: "cubic-bezier(.2,.8,.3,1)", fill: "both"}});
-  }});
-  setTimeout(() => {{ location.href = a.href; }}, 650);
-  setTimeout(() => box.remove(), 900);
-}});
-</script>
+<script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
 </html>
 """
@@ -335,19 +318,6 @@ home = f"""
 <img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
 </div></div>
 </section>
-<script>
-(() => {{  // the hookshot aims at the pointer, and fires when clicked
-  const hero = document.querySelector(".hero"), shot = document.querySelector(".shot");
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  hero.addEventListener("pointermove", e => {{
-    if (e.pointerType !== "mouse") return;
-    const b = shot.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / innerWidth, y = (e.clientY - b.top - b.height / 2) / innerHeight;
-    shot.style.rotate = Math.max(-9, Math.min(9, (x + y) * 14)) + "deg";
-  }});
-  hero.addEventListener("pointerleave", () => shot.style.rotate = "");
-  shot.addEventListener("click", () => {{ shot.classList.remove("again"); void shot.offsetWidth; shot.classList.add("again"); }});
-}})();
-</script>
 
 <h2>How far it gets today</h2>
 <ol class="journey">{JOURNEY}</ol>
@@ -430,7 +400,7 @@ install = f"""
 """) + step(3, "Optimise ROMFS (recommended)", """
 <p>Press <kbd>A</kbd> on <strong>Optimise ROMFS</strong>. It makes a smaller copy with smaller textures and simpler models, and selects it. The picture is softer: that is the price of fitting in 5 GB. Your original folder is not changed.</p>
 """) + step(4, "Build", """
-<p>Press <kbd>A</kbd> on <strong>Build</strong>. The first build takes 20 minutes to 2 hours.</p>
+<p>Press <kbd>A</kbd> on <strong>Build</strong>. The first build takes 20 minutes to 2 hours. Bored? <a href="../range/">Try target practice</a>.</p>
 <ul><li><strong>Keep YeetShot on the screen.</strong> The console pauses the build when you leave the app.</li><li>To stop it, press <kbd>A</kbd> on Build twice. What is compiled is kept, and the next Build goes on from there.</li></ul>
 """) + step(5, "Play", """
 <p>Press <kbd>A</kbd> on <strong>Play</strong>. The first start can take several minutes with sound and no picture. In the game, press <kbd>View</kbd> and <kbd>Menu</kbd> together for the game's own menu.</p>
@@ -622,13 +592,22 @@ YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
 """
 page("credits/index.html", "YeetShot credits and licence", cred, 1, "The people and projects behind it.")
 
-page("404.html", "Page not found: YeetShot", "<h1>Page not found</h1><p>The hook missed. Try the <a href='install/'>install guide</a> or <a href='help/'>help</a>.</p>", 0)
+page("404.html", "Page not found: YeetShot", "<h1>Page not found</h1><p>The hook missed. Try the <a href='install/'>install guide</a> or <a href='help/'>help</a>, or practise your aim: <a href='range/'>target practice</a>.</p>", 0)
+
+page("range/index.html", "Target practice - YeetShot", f"""
+<h1>Target practice</h1>
+<p>Hook as many targets as you can in 30 seconds. Gold ones give 3 points, and hits in a row multiply, up to 5 times.</p>
+<div class="range"><canvas id="range" tabindex="0" aria-label="Target practice game. Left and right arrows aim, space fires."></canvas><button id="go" class="btn big" type="button" hidden>Start</button></div>
+<p id="score" role="status"></p>
+<p class="small">Mouse or touch: point and press. Keyboard: arrow keys aim, space fires. This is a little game of this website. It is not part of YeetShot and has nothing from the real game in it.</p>
+<script src="../assets/range.js?v={ver('range.js')}"></script>
+""", 1, "A break while your game builds.")
 
 (OUT / "assets").mkdir(parents=True, exist_ok=True)
 shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True)
 robots = "User-agent: *\nAllow: /\n"
 if D.get("site_url"):
-    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/"])
+    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/", "range/"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)

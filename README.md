@@ -7,6 +7,7 @@ Source of <https://yeetshot.com>.
   - "Where it stands" in the YeetShot README: the status table, the progress line and the known limits
 - `data.json`: the site's address, and sample data for a build without GitHub. Not used for the published status.
 - `only_stats.py`: tells whether only the download numbers changed.
+- `assets/site.js`: the small animations. `assets/range.js`: the target practice game. The pages work without both.
 - `assets/`: styles, icon, share picture and font (Atkinson Hyperlegible Next, licence in `assets/fonts/OFL.txt`).
 
 ## Publishing
