@@ -67,6 +67,12 @@ def read_status(readme):
     return {"status": rows, "journey": journey, "limits": limits, "open_issues": sorted({int(n) for n in re.findall(r"/issues/(\d+)", forest)})}
 
 
+def section(readme, title):
+    """The text under one "## " heading of the README, or nothing when it is not there."""
+    m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", readme, re.S | re.M)
+    return m[1] if m else ""
+
+
 def read_commits():
     """Day, time and title of every commit of the last 14 days, newest first."""
     if os.environ.get("COMMITS_FILE"):
@@ -92,6 +98,7 @@ try:  # GitHub knows the newest of everything; data.json is a sample for when it
     readme, D["last_checked"] = read_readme()
     D.update(read_status(readme))
     COMMITS = read_commits()
+    D["launcher"] = section(readme, "The launcher, row by row")
     print("Read from GitHub:", D["xbox_stable"], "and", NIGHTLY and NIGHTLY["name"])
 except Exception as e:
     if os.environ.get("CI"):  # never publish the sample, it may be older than the live site
@@ -231,6 +238,21 @@ def table(head, rows):
     h = "".join(f"<th scope='col'>{c}</th>" for c in head)
     b = "".join("<tr>" + "".join(f"<td data-label='{html.escape(l, True)}'>{c}</td>" for l, c in zip(head, r)) + "</tr>" for r in rows)
     return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
+
+
+def readme_html(md):
+    """Headings, tables and paragraphs of a README section. Links inside the README go to GitHub."""
+    out = []
+    for block in re.split(r"\n\s*\n", re.sub(r"\]\(#", f"]({REPO}#", md.strip())):
+        lines = [x.strip() for x in block.split("\n")]
+        if lines[0].startswith("#"):
+            out.append(f"<h2>{inline(lines.pop(0).lstrip('# '))}</h2>")
+        if lines and lines[0].startswith("|"):
+            head, _, *rows = [[inline(c.strip()) for c in x.strip("|").split("|")] for x in lines]
+            out.append(table(head, rows))
+        elif lines:
+            out.append(f"<p>{inline(' '.join(lines))}</p>")
+    return "".join(out)
 
 
 def status_table():
@@ -401,7 +423,7 @@ install = f"""
 <div><strong>Stable {V}</strong><p>For most people</p><p class="actions"><a class="btn" href="{DL}">Longshot.msix</a> <a class="btn alt" href="{CER}">Certificate</a></p></div>
 <div><strong>Nightly {NV}</strong><p>For testers</p><p class="actions"><a class="btn alt" href="{NDL}">Longshot.msix</a> <a class="btn alt" href="{NCER}">Certificate</a></p></div>
 </div>
-<p class="small">Longshot.msix is YeetShot's file: it kept Longshot's file name. About 240 MB.</p>
+<p class="small">Longshot.msix is YeetShot's file: it kept Longshot's file name. {f"About {asset(STABLE, 'Longshot.msix')['size'] / 1e6:.0f} MB." if asset(STABLE, 'Longshot.msix').get('size') else ""}</p>
 <ol>
 <li>In <strong>Dev Home</strong> on the console, turn on <strong>Remote Access</strong>. It shows an address such as <code>https://&lt;console ip&gt;:11443</code>.</li>
 <li>Open that address in the browser of your phone or PC. The browser warns about the certificate, which is the console's own.</li>
@@ -424,6 +446,7 @@ install = f"""
 <ul><li><strong>Keep YeetShot on the screen.</strong> The console pauses the build when you leave the app.</li><li>To stop it, press <kbd>A</kbd> on Build twice. What is compiled is kept, and the next Build goes on from there.</li></ul>
 """) + step(5, "Play", """
 <p>Press <kbd>A</kbd> on <strong>Play</strong>. The first start can take several minutes with sound and no picture. In the game, press <kbd>View</kbd> and <kbd>Menu</kbd> together for the game's own menu.</p>
+<p>From 4.1.0 on, you can press <kbd>A</kbd> on <strong>Precompile</strong> first. It makes the game's shaders before you play, which should mean fewer stops. It can take an hour or more, and up to about 3 GB of the console's own storage. Press <kbd>A</kbd> twice to stop: it goes on from there the next time.</p>
 """) + """
 <h2>Updating</h2>
 <ol><li>Install the newer <code>Longshot.msix</code> over the old one, the same way.</li><li>Open the app and press <strong>Update</strong> on the Play tab. Only what changed is compiled.</li></ol>
@@ -451,7 +474,7 @@ status = f"""
 <h2>In detail</h2>
 {status_table()}
 <p>Frame rates in a menu or a movie say nothing about the rest of the game.</p>
-{f"<h2>The open problem</h2><p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in {issues}.{' Version 4.1.0 waits until someone confirms on a real console that the forest shows and stays. It has no date.' if V.startswith('4.0.') else ''}</p>" if FOREST_OPEN else ""}
+{f"<h2>The open problem</h2><p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in {issues}.</p>" if FOREST_OPEN else ""}
 <h2>Known limits</h2>
 {notes(D["limits"])}
 <p>Xbox One is not supported, and the app does not run on a console in Retail mode.</p>
@@ -505,24 +528,14 @@ s.addEventListener('input',function(){{var t=s.value.trim().toLowerCase(),n=0;q.
 """
 page("help/index.html", "YeetShot help and troubleshooting", helpb, 1, "Find your problem, or learn what to send.")
 
-rows = [["Console", "The console and the memory it gives the app"], ["Mode", "Auto, Series S or Series X: the graphics settings the game starts with"],
-        ["Renderer", "Direct3D 12, the only one in the releases"], ["ROMFS folder, ExeFS folder", "The game files to use"],
-        ["Build storage", "External (USB), or Internal, which is deleted with the app"], ["Game language", "One of 16, or as set in the game"],
-        ["Overlay", "Off, FPS, or FPS with CPU, GPU, RAM and VRAM"], ["Optimise ROMFS", "Makes the smaller copy"], ["Build / Update / Play", "Compile the game, bring it up to date, start it"]]
 launcher = f"""
 <h1>Launcher</h1>
-<p><strong>LB / RB</strong> switch tabs, the <strong>D-pad</strong> moves, <strong>left / right</strong> change a value, <strong>A</strong> selects.</p>
-<h2>Play tab</h2>
-{table(["Row", "What it does"], rows)}
-<h2>The two modes</h2>
-{table(["Setting", "Series S", "Series X"], [["Quality preset", "Minimum", "Low"], ["3D drawn at (of output size)", "50 %", "75 %"], ["Frame rate cap", "60", "60"]])}
-<p>The cap is a limit, not a promise. The output size is 1280x720 unless changed, and goes up to 2048x1152. <strong>Auto uses the Series S mode on a Series X too</strong> when the console gives the app 5 GB, as Developer Mode does.</p>
-<h2>Graphics and Advanced tabs</h2>
-<p>These hold memory and quality settings chosen for 5 GB. Leave them alone, or change one at a time; <strong>Y</strong> puts them back. <a href="{REPO}#the-launcher-row-by-row">Full list</a>.</p>
+{readme_html(D["launcher"]) if D.get("launcher") else f"<p><a href='{REPO}#the-launcher-row-by-row'>Read about every row in the README</a></p>"}
+<p class="small">This page follows <a href="{REPO}#the-launcher-row-by-row">the project's README</a>. The frame rate cap is a limit, not a promise.</p>
 <h2>Languages</h2>
 <p>English (US, UK), French (France, Canada), German, Italian, Spanish (Spain, Latin America), Portuguese (Brazil), Dutch, Polish, Russian, Japanese, Korean, Chinese (Simplified, Traditional).</p>
 """
-page("launcher/index.html", "YeetShot launcher reference", launcher, 1, "Every row on the Play tab, and what it does.")
+page("launcher/index.html", "YeetShot launcher reference", launcher, 1, "Every row of the launcher, and what it does.")
 
 how = """
 <h1>How it works</h1>
@@ -606,7 +619,7 @@ YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
 <ul>{cl}<li>Microsoft DirectX-Headers, SDL, Opus, zstd, zbic, seedds/nxnative, zortos293/Lichii, the EPD Wiki, sostenesfreitas/ocarina-recomp, MythosOfs/Orchid</li><li>Everyone who sent fixes, and every player who sent logs</li></ul>
 <p>The complete list is in <a href="{REPO}#credits">the README's Credits</a>.</p>
 <h2>Privacy</h2>
-<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide your best score in target practice, and light or dark mode stay in your own browser. The <a href="../stats/">stats page</a> asks GitHub for the newest commits, so GitHub sees that visit. The web host may keep ordinary server logs.</p>
+<p>This site uses no cookies, analytics or contact form. The ticks you set in the install guide, your best score in target practice, and light or dark mode stay in your own browser. The <a href="../stats/">stats page</a> asks GitHub for the newest commits, so GitHub sees that visit. The web host may keep ordinary server logs.</p>
 <h2>Trademarks</h2>
 <p>{NOTICE}</p>
 """
@@ -633,7 +646,7 @@ def history():
         more = f" and {len(heads) - 4} more" if len(heads) > 4 else ""
         return (f"<li><time datetime='{day}'>{day.day} {day:%B %Y}</time><h3>{html.escape(version(r['tag_name']))}</h3>"
                 + (f"<p>{' · '.join(re.sub('<[^>]*>', '', h) for h in heads[:4])}{more}</p>" if heads else "")
-                + f"<p class='small'>{stats(f'{count(r):,} downloads · ')}<a href='{html.escape(r['html_url'], True)}'>On GitHub</a></p></li>")
+                + f"<p class='small'>{stats(f'{count(r):,} download{'s' * (count(r) != 1)} · ')}<a href='{html.escape(r['html_url'], True)}'>On GitHub</a></p></li>")
     done = sorted((r for r in XBOX if r is not NIGHTLY), key=lambda r: r["published_at"], reverse=True)
     if not done:
         return f"<p>See <a href='{RELEASES}'>the releases on GitHub</a>.</p>"
