@@ -490,8 +490,16 @@ system version, CPU and GPU details, memory figures and which Windows functions 
 <td data-label="Says">when the game starts or stops letting go of the areas it left, and why</td>
 </tr>
 <tr>
-<td data-label="Line"><code>launcher.log</code>: <code>The last game ... stopped without being closed</code></td>
-<td data-label="Says">at the next start: a crash, or the console ended it, with its last status</td>
+<td data-label="Line"><code>launcher.log</code>: <code>The game crashed (...)</code></td>
+<td data-label="Says">at the next start: a crash, or the console ended it, and where its report is</td>
+</tr>
+<tr>
+<td data-label="Line"><code>crash_reports\crash_&lt;date&gt;_&lt;time&gt;.txt</code></td>
+<td data-label="Says">why, as far as the logs show, the last status, and the last lines of both logs (<code>xbox/app/crash_report.h</code>)</td>
+</tr>
+<tr>
+<td data-label="Line"><code>launcher.log</code>: <code>The menu's graphics are closed while the game runs</code></td>
+<td data-label="Says">the app's memory before and after (<code>xbox/app/page_cover.h</code>)</td>
 </tr>
 </tbody>
 </table>

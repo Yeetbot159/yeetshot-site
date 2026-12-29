@@ -184,6 +184,8 @@ driver stopped in while there was memory left is kept out of every later build t
 driver are the same (<code>d3d12_stopped_shaders.txt</code>): each update lost the device once more on it.</li>
 <li><strong>No memory:</strong> a C++ allocation the system refuses is asked for again for 5 seconds, one second inside a translation, which is
 tried again later (<code>d3d_retry.h</code>). Mesa's conversion and the driver's compiler are started once there is room for them.</li>
+<li><strong>What ends the app past every handler</strong> (<code>d3d_ends.h</code>): <code>std::terminate</code> and <code>abort()</code> write a <code>FATAL:</code> line, the memory in use and
+the calls, each as its module's address and the place in it. Mesa's DLL has a C runtime of its own, and its <code>abort()</code> is not seen.</li>
 <li><strong>An update that keeps the program cache:</strong> a changed line of a stamped file (<code>build.py</code> <code>STAMPED</code>) that cannot alter a shader ends
 in <code>// stamp: &lt;the line before&gt;</code>, and the stamp reads that. A new stamp has every console make all its shaders again.</li>
 <li><strong>DRED</strong>, Direct3D's own record of a lost device: the page faults in every run, the breadcrumbs too in the run after a
