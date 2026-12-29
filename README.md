@@ -3,7 +3,8 @@
 Source of <https://yeetshot.com>.
 
 - `data.json`: status table, "last checked" date and fallback version. Edit this when the project's README changes.
-- `build.py`: page texts and layout. `python3 build.py` writes the site to `public/` and reads the newest version from GitHub. Needs only Python 3.
+- `build.py`: page texts and layout. `python3 build.py` writes the site to `public/` and reads the releases from GitHub. Needs only Python 3.
+  It reads the stable and the nightly release, with their notes, sizes and checksums. `RELEASES_FILE=answer.json` uses a saved answer instead.
 - `assets/`: styles, icon, share picture and font (Atkinson Hyperlegible Next, licence in `assets/fonts/OFL.txt`).
 
 ## Publishing
