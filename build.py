@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
 import datetime, hashlib, json, os, pathlib, re, shutil, html, urllib.request
+import docs
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
@@ -88,6 +89,7 @@ def read_commits():
 
 
 STABLE = NIGHTLY = None
+DOCS = {}
 COMMITS = []
 live = []
 try:  # GitHub knows the newest of everything; data.json is a sample for when it cannot be read
@@ -98,6 +100,7 @@ try:  # GitHub knows the newest of everything; data.json is a sample for when it
     readme, D["last_checked"] = read_readme()
     D.update(read_status(readme))
     COMMITS = read_commits()
+    DOCS = {docs.README: readme} | {f: pathlib.Path(os.environ["DOCS_DIR"], f).read_text() if os.environ.get("DOCS_DIR") else github("contents/" + f, "application/vnd.github.raw+json") for f in docs.FILES}
     D["launcher"] = section(readme, "The launcher, row by row")
     print("Read from GitHub:", D["xbox_stable"], "and", NIGHTLY and NIGHTLY["name"])
 except Exception as e:
@@ -702,4 +705,6 @@ if D.get("site_url"):
 (OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
+if DOCS:
+    docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver)
 print("Built", OUT)

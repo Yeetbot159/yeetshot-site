@@ -16,7 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build
-        run: python3 build.py
+        run: |
+          python3 -m venv ../env
+          ../env/bin/pip install -q -r requirements.txt
+          ../env/bin/python build.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Update the live branch
