@@ -48,6 +48,10 @@ if head=$(g rev-parse -q --verify HEAD); then
   if [ "$(cat "$home/zipped" 2>/dev/null)" != "$head" ] || [ ! -s "$home/yeetshot.zip" ]; then
     g archive --format=zip --prefix=yeetshot/ -o "$home/new.zip" "$head" && mv "$home/new.zip" "$home/yeetshot.zip" && echo "$head" > "$home/zipped"
   fi
+  # the second copy, on CodeFloe: how many commits it is behind this one ("ahead" when it has something this one has not)
+  there=$(timeout 20 git ls-remote "${BACKUP_SECOND:-https://codefloe.com/Yeetbot159/Yeetshot.git}" refs/heads/xbox-series-5gb 2>/dev/null | cut -f1)
+  codefloe=unknown
+  if [ -n "$there" ]; then codefloe=$(g rev-list --count "$there..$head" 2>/dev/null) || codefloe=ahead; fi
   {
     printf 'checked\t%s\nresult\t%s\n' "$(cat "$home/checked" 2>/dev/null)" "$result"
     printf 'commits\t%s\n' "$(g rev-list --count HEAD)"
@@ -55,6 +59,7 @@ if head=$(g rev-parse -q --verify HEAD); then
     printf 'tags\t%s\n' "$(g for-each-ref refs/tags | wc -l)"
     printf 'size\t%s\n' "$(du -sk "$repo" | cut -f1)"
     printf 'zip\t%s\n' "$(du -k "$home/yeetshot.zip" | cut -f1)"
+    printf 'codefloe\t%s\n' "$codefloe"
     g log -12 --format='commit%x09%h%x09%cI%x09%s' HEAD
     g for-each-ref --sort=-committerdate --format='branch%09%(refname:short)%09%(committerdate:iso-strict)' refs/heads
   } > "$home/status.txt.new" && mv "$home/status.txt.new" "$home/status.txt"

@@ -364,3 +364,4 @@ nav a.wiki:not(.btn):hover{background:var(--link);color:var(--page)}
 .pick{border:2px solid #d8a840;border-radius:.8rem;background:var(--amber);padding:1rem 1.3rem;margin:1.2rem 0}.pick p{margin:.3rem 0;max-width:none}
 .gits pre{margin:.7rem 0;white-space:pre-wrap;overflow-wrap:anywhere}ul.log{list-style:none;padding:0;max-width:none}ul.log li{padding:.45rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #copy{font:inherit;font-weight:700}
+.gits+*~.cards pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em}
