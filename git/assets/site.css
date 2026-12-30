@@ -104,6 +104,7 @@ main:has(.hero){padding-top:0}
 .kofi{display:flex;flex-wrap:wrap;gap:1rem 1.4rem;align-items:center;margin-top:1.5rem;border-color:#d8a840;background:var(--amber);padding-block:1.2rem}
 .kofi div{flex:1 1 16rem}.kofi h2,.kofi p{margin:.2rem 0}
 .kofi .ic{fill:#a9573c}
+.talk{border-color:#7f9d53;background:var(--green)}.talk .ic{fill:#5f7d3a}.talk+.kofi{margin-top:1.2rem}
 .love{display:inline-flex;gap:.35rem;align-items:center}
 .love svg{width:1.05rem;height:1.05rem;fill:#d9694a;transition:transform .2s}
 .love:hover svg{transform:scale(1.3)}
