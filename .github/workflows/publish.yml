@@ -19,6 +19,7 @@ jobs:
         run: |
           python3 -m venv ../env
           ../env/bin/pip install -q -r requirements.txt
+          ../env/bin/python check_news.py
           ../env/bin/python build.py
         env:
           GITHUB_TOKEN: ${{ github.token }}

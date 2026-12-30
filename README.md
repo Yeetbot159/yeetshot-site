@@ -22,4 +22,4 @@ Download numbers alone are published every 3 hours. If the releases or the READM
 says which page comes from which file and heading. A page whose heading is renamed is left out, with a warning in the Publish run.
 To build: `pip install -r requirements.txt`.
 
-`news.py` holds what players reported that the YeetShot README does not say yet. It switches itself off once that README row is changed.
+`news.py` splits the README's row "Kokiri Forest and everything after it" into three places. The forest keeps the README's own words. It switches itself off once the README has rows for those places.
