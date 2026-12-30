@@ -124,6 +124,16 @@ DL = f"{RELEASES}/download/xbox-v{V}/Longshot.msix"
 CER = f"{RELEASES}/download/xbox-v{V}/LongshotXbox.cer"
 NDL = f"{RELEASES}/download/xbox-nightly/Longshot.msix"
 NCER = f"{RELEASES}/download/xbox-nightly/LongshotXbox.cer"
+RECOMMEND_NIGHTLY = True  # set to False to recommend stable again, everywhere on both sites
+_num = lambda v: [int(x) for x in v.split(".")]
+PICK_NIGHTLY = RECOMMEND_NIGHTLY and bool(NV) and _num(NV) > _num(V)  # never an older nightly than the stable release
+WHY = "New fixes land in the nightly first, and each console that tries them shows what really works. The more people play it, the sooner the next problem is found."
+
+
+def pick(base):
+    """The advice to take the nightly, while that is the advice."""
+    return f"""<div class="pick"><p><strong>Right now, we suggest the nightly.</strong> {WHY}</p>
+<p>It is newer and less tried, so it can break in new ways. <a href="{base}nightly/">Get the nightly</a>, then <a href="{base}help/">tell us how it went</a>.</p></div>""" if PICK_NIGHTLY else ""
 
 
 def asset(release, name):
@@ -337,12 +347,15 @@ def channels(base):
                 f"<p class='small'>{date or '&nbsp;'}</p><p>{text}</p>"
                 f"<p class='actions'><a class='btn' href='{msix}'>Longshot.msix</a> <a class='btn alt' href='{cer}'>Certificate</a></p>"
                 f"<p><a href='{base}{path}/'>What is new in {name.lower()}</a></p></section>")
-    return ("<div class='chans'>"
-            + card("st", "Stable", V, "For most people. The version to start with.", DL, CER, "stable", when(STABLE))
-            + card("ni", "Nightly", NV, "For testers. It has the newest fixes, and usually nobody has run it on a console yet.", NDL, NCER, "nightly", when(NIGHTLY))
-            + "</div>")
+    st = card("st", "Stable", V, "More people have run this one. Take it if you want fewer surprises." if PICK_NIGHTLY else "For most people. The version to start with.", DL, CER, "stable", when(STABLE))
+    ni = card("ni", "Nightly", NV, ("Our pick right now. " if PICK_NIGHTLY else "For testers. ") + "It has the newest fixes, and usually nobody has run it on a console yet.", NDL, NCER, "nightly", when(NIGHTLY))
+    return pick(base) + "<div class='chans'>" + (ni + st if PICK_NIGHTLY else st + ni) + "</div>"
 
 
+_files = [f"""<div><strong>{n}</strong><p>{t}</p><p class="actions"><a class="btn{'' if first else ' alt'}" href="{a}">Longshot.msix</a> <a class="btn alt" href="{c}">Certificate</a></p></div>"""
+          for n, t, a, c, first in [(f"Stable {V}", "Fewer surprises" if PICK_NIGHTLY else "For most people", DL, CER, not PICK_NIGHTLY),
+                                    (f"Nightly {NV}", "Our pick right now" if PICK_NIGHTLY else "For testers", NDL, NCER, PICK_NIGHTLY)]]
+INSTALL_FILES = "\n".join(_files[::-1] if PICK_NIGHTLY else _files)
 CERT = """<p>The <strong>certificate</strong> (<code>LongshotXbox.cer</code>) says who signed the app. <strong>A console does not need it</strong>: players
 installed the app without it. It is there for a Windows PC, or if you are asked for one. Each release has its own, so take the
 certificate and the app from the <strong>same</strong> release.</p>"""
@@ -382,7 +395,7 @@ home = f"""
 <p class="tag">Test build {V} · free and open source</p>
 <h1>YeetShot</h1>
 <p class="lead">{ONE_LINE}</p>
-<p class="actions"><a class="btn big" href="{DL}">Download for Xbox</a> <a class="btn alt big" href="install/">Read the install guide</a></p>
+<p class="actions"><a class="btn big" href="{NDL if PICK_NIGHTLY else DL}">{"Download the nightly" if PICK_NIGHTLY else "Download for Xbox"}</a> <a class="btn alt big" href="install/">Read the install guide</a></p>
 <p class="notice"><strong>Test build.</strong> {WARNING} <a href="status/">See what works</a></p>
 </div>
 <div class="shot" aria-hidden="true"><div class="float">
@@ -456,9 +469,9 @@ install = f"""
 </ul>
 <nav class="toc" aria-label="Steps"><a href="#step-1">1 Install</a><a href="#step-2">2 Game files</a><a href="#step-3">3 Optimise</a><a href="#step-4">4 Build</a><a href="#step-5">5 Play</a></nav>
 """ + step(1, "Install the app", f"""
+{pick("../")}
 <div class="files">
-<div><strong>Stable {V}</strong><p>For most people</p><p class="actions"><a class="btn" href="{DL}">Longshot.msix</a> <a class="btn alt" href="{CER}">Certificate</a></p></div>
-<div><strong>Nightly {NV}</strong><p>For testers</p><p class="actions"><a class="btn alt" href="{NDL}">Longshot.msix</a> <a class="btn alt" href="{NCER}">Certificate</a></p></div>
+{INSTALL_FILES}
 </div>
 <p class="small">Longshot.msix is YeetShot's file: it kept Longshot's file name. {f"About {asset(STABLE, 'Longshot.msix')['size'] / 1e6:.0f} MB." if asset(STABLE, 'Longshot.msix').get('size') else ""}</p>
 <ol>
@@ -538,7 +551,7 @@ faq = [
     ("Where do I get the game files?", "From your own copy. The project does not provide them or say where to find them."),
     ("Is it finished?", "No. See the <a href='../status/'>status page</a>."),
     ("Why is the file called Longshot.msix?", "YeetShot is a fork of Longshot and kept the file name."),
-    ("Stable or nightly?", "<a href='../stable/'>Stable</a> for most people. The <a href='../nightly/'>nightly</a> has the newest fixes, and testers are asked to try it."),
+    ("Stable or nightly?", f"The <a href='../nightly/'>nightly</a>, right now. {WHY} Want fewer surprises? Take <a href='../stable/'>stable</a>." if PICK_NIGHTLY else "<a href='../stable/'>Stable</a> for most people. The <a href='../nightly/'>nightly</a> has the newest fixes, and testers are asked to try it."),
     ("Do I need the certificate?", "Not on a console. LongshotXbox.cer is for a Windows PC. If you use it, take it from the same release as the app."),
     ("Can I uninstall it to update?", "No: install the new version over the old one."),
     ("Does it send anything about me?", "When the launcher looks for an update it asks GitHub for the newest release, and sends nothing about you or your game."),
@@ -594,7 +607,7 @@ page("how-it-works/index.html", "How YeetShot works", how, 1, "From your own gam
 
 releases = f"""
 <h1>Downloads</h1>
-<p>Not sure? Take <strong>stable</strong>. All files come straight from the project's GitHub releases.</p>
+<p>Not sure? Take {"the <strong>nightly</strong>" if PICK_NIGHTLY else "<strong>stable</strong>"}. All files come straight from the project's GitHub releases.</p>
 {channels("../")}
 <h2>Which file do I need?</h2>
 {table(["File", "What it is for"], [["<code>Longshot.msix</code>", "The YeetShot app. This is all a console needs. It kept Longshot's file name."], ["<code>LongshotXbox.cer</code>", "The app's certificate, for a Windows PC. A console does not need it."], ["<code>SHA256SUMS</code>", "To check that a download arrived whole."]])}
@@ -606,7 +619,7 @@ releases = f"""
 <p><a href="{RELEASES}">All releases on GitHub</a>, older ones too. Or see <a href="../history/">the version history</a>.</p>
 {SUPPORT}
 """
-page("releases/index.html", "Download YeetShot: stable and nightly", releases, 1, "Two versions: one to use, one to test.")
+page("releases/index.html", "Download YeetShot: stable and nightly", releases, 1, "Two versions: the newest fixes, or fewer surprises." if PICK_NIGHTLY else "Two versions: one to use, one to test.")
 
 
 def release_page(release, name, version, tag, msix, cer, intro):
@@ -636,9 +649,9 @@ def release_page(release, name, version, tag, msix, cer, intro):
 
 
 page("stable/index.html", f"YeetShot stable {V} for Xbox", release_page(STABLE, "Stable", V, f"xbox-v{V}", DL, CER,
-     f'<p class="notice">Still a test build. {WARNING} <a href="../status/">See what works</a></p>'), 1, "The version for most people.")
+     f'<p class="notice">Still a test build. {WARNING} <a href="../status/">See what works</a></p>' + pick("../")), 1, "The version with fewer surprises." if PICK_NIGHTLY else "The version for most people.")
 page("nightly/index.html", "YeetShot nightly for Xbox", release_page(NIGHTLY, "Nightly", NV, "xbox-nightly", NDL, NCER,
-     f"""<p class="notice"><strong>For testers.</strong> It passed the automatic checks, and usually nobody has run it on a console yet. Want the safer choice? Take <a href="../stable/">stable</a>.</p>
+     f"""<p class="notice"><strong>{"Our pick right now." if PICK_NIGHTLY else "For testers."}</strong> {WHY if PICK_NIGHTLY else ""} It passed the automatic checks, and usually nobody has run it on a console yet. Want the safer choice? Take <a href="../stable/">stable</a>.</p>
 <p>{f"Right now the project needs to know one thing most: what happens around {PLACES}?" if OPEN else "Does it work for you?"} <a href="{REPO}/issues">Tell us either way</a>, with your console, the version{f" ({NV})" if NV else ""} and the logs. <a href="../help/">Which logs?</a></p>"""), 1, "The newest fixes, built automatically when the code changes.")
 
 credits = [("NotRexed", "Hookshot, where all of this began, and the a64-kit tools"), ("The Longshot contributors (Magic Bean team)", "the recompiler, the Vulkan renderer, the mods and the in-game menu"),
@@ -742,5 +755,5 @@ if D.get("site_url"):
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 if DOCS:
-    docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver, {"status": JOURNEY}, f"{WARNING} You need your own copy of the game.", NEWS and news.SINCE)
+    docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver, {"status": JOURNEY, "install": pick(D["site_url"] + "/")}, f"{WARNING} You need your own copy of the game.", NEWS and news.SINCE)
 print("Built", OUT)
