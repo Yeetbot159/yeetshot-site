@@ -152,6 +152,10 @@ reports. Its word is not taken for the others then (<code>uav_support</code>): R
 the Vulkan back end's <code>fixed_share_upscale.comp</code>; <code>RX_VK_FIXED_SHARE_EASU=0</code>: the stand-in). The Sharpness row is AMD's RCAS over
 the scene before the HUD, whatever drew the upscale (<code>sharpen.comp</code>, without the depth's part). It reads a copy of the picture,
 4 bytes a pixel, which goes when the row is 0.</p>
+<h3 id="811-a-plain-2d-or-cube-view-of-a-later-layer">8.11 A plain 2D or cube view of a later layer</h3>
+<p>D3D12 has no plain 2D view of an array's later layer or of a 3D texture, and no plain cube view that starts at a later layer. Vulkan has them,
+and the game samples a 128x72 volume that way. <code>d3d_texture.cpp</code> <code>flat_srv</code> gives the shader a copy of that layer, first slice or six
+faces, made again only when the texture was written since. With no memory for the copy the view is the first layer's, as it was.</p>
 <h2 id="9-upscaling">9. Upscaling</h2>
 <p><code>d3d_temporal.cpp</code> gives an upscaler the scene's colour, depth and camera motion, and draws the game's upscale with one of two:</p>
 <ul>
