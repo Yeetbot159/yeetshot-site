@@ -23,6 +23,8 @@
     }));
     $("nums").hidden = false;
     $("zip").textContent = `About ${Math.round(one.zip / 1024)} MB`;
+    const c = one.codefloe;
+    $("codefloe").textContent = c === "0" ? "Has every change that is here." : +c > 0 ? `${c} change${c === "1" ? "" : "s"} behind this copy.` : c === "ahead" ? "Not the same as this copy right now." : "";
     list("commits", all("commit").map(([h, d, ...s]) => [h, d, s.join(" ")]));
     list("branches", all("branch"));
   }).catch(() => $("commits").replaceChildren(el("li", "The list could not be loaded. Cloning may still work.")));

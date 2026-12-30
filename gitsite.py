@@ -12,13 +12,18 @@ BODY = f"""
 </div>
 <p class="notice" id="fresh" aria-live="polite">A copy of <a href="https://github.com/Yeetbot159/Yeetshot">the GitHub repository</a>, kept on another server and updated by itself.</p>
 <ul class="tiles" id="nums" hidden></ul>
+<h2>More copies</h2>
+<div class="cards">
+<section><h3><a href="https://codefloe.com/Yeetbot159/Yeetshot">CodeFloe</a></h3><p>A second full copy on another Git host. You can read the code there in your browser.</p><pre>git clone https://codefloe.com/Yeetbot159/Yeetshot.git</pre><p class="small" id="codefloe"></p></section>
+<section><h3><a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></h3><p>The original. Changes, problems and releases go here first.</p><pre>git clone https://github.com/Yeetbot159/Yeetshot.git</pre></section>
+</div>
 <h2>Newest changes</h2>
 <ul class="log" id="commits"><li>The list needs JavaScript. The backup does not: the command above works without it.</li></ul>
 <h2>Branches</h2>
 <ul class="log" id="branches"></ul>
 <h2>What this is for</h2>
 <ul>
-<li><strong>GitHub is the home of the project.</strong> Problems, changes and the finished app all live <a href="https://github.com/Yeetbot159/Yeetshot">there</a>. Use this page when GitHub is down, or when you want a second source.</li>
+<li><strong>GitHub is the home of the project.</strong> Problems, changes and the finished app all live <a href="https://github.com/Yeetbot159/Yeetshot">there</a>. Use this page or CodeFloe when GitHub is down, or when you want a second source.</li>
 <li><strong>Nothing gets lost.</strong> Branches and tags that go away on GitHub stay here.</li>
 <li><strong>Read only.</strong> You can clone from here, not push to it.</li>
 <li><strong>Source code only.</strong> No app to install, no issues and no game files. The app is on <a href="../releases/">the downloads page</a>.</li>
