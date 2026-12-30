@@ -189,6 +189,9 @@ memory ran out, is tried a second time first (<code>d3d_crumbs.cpp</code>). <cod
 console's driver stops in one of them every time, and never finishes the other, which takes some 600 MB. A pipeline the
 driver stopped in while there was memory left is kept out of every later build too, as long as its shaders' bytes and the
 driver are the same (<code>d3d12_stopped_shaders.txt</code>): each update lost the device once more on it.</li>
+<li><strong>An end with no word:</strong> the console can end the game with no lost device and nothing in the log (issues 37 and 40). The operation the
+GPU is in and the programs it last ran for the first time are kept in <code>d3d12_gpu_last.txt</code>, ten times a second. A crash report has
+them, and a program the GPU stood in for a second is left out from the next start on (<code>d3d_crumbs.h</code>, <code>GpuDiary</code>).</li>
 <li><strong>No memory:</strong> a C++ allocation the system refuses is asked for again for 5 seconds, one second inside a translation, which is
 tried again later (<code>d3d_retry.h</code>). Mesa's conversion and the driver's compiler are started once there is room for them.</li>
 <li><strong>What ends the app past every handler</strong> (<code>d3d_ends.h</code>): <code>std::terminate</code> and <code>abort()</code> write a <code>FATAL:</code> line, the memory in use and
