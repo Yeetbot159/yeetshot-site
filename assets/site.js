@@ -117,6 +117,13 @@
       if (e.key === "/" && !e.target.closest("input,textarea") || e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); show(); }
     });
   }
+  // the trail: press a stop to read about it
+  $(".trail button").forEach(b => b.onclick = () => {
+    $(".trail button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const box = b.closest(".trail").nextElementSibling;
+    box.querySelector("h3").textContent = $("span", b)[0].textContent; box.querySelector("p").innerHTML = b.nextElementSibling.innerHTML;
+    if (!calm) box.animate([{opacity: 0, transform: "translateY(.6rem)"}, {}], 250);
+  });
   if (calm) return;
 
   // a secret: up up down down left right left right b a
@@ -157,18 +164,16 @@
   }
   $(".banner img").forEach(i => i.addEventListener("click", () => again(i, "again")));
 
-  // the progress line draws itself, and the hookshot flies to where the port is now
-  const lines = $(".journey");
-  lines.forEach(j => j.classList.add("wait"));
-  seen(lines, j => {
-    j.classList.remove("wait");
-    const li = [...j.children], to = li.findIndex(x => !x.classList.contains("works"));
-    if (innerWidth <= 768 || to < 1) return;
-    const i = new Image(34, 34), x = n => li[n].offsetLeft + li[n].offsetWidth / 2 - 17;
-    i.src = base + "assets/logo-small.png"; i.alt = ""; i.className = "rider"; j.append(i);
-    i.animate([{transform: `translateX(${x(0)}px) rotate(45deg)`}, {transform: `translateX(${x(to)}px) rotate(45deg)`}], {duration: 350 * to, delay: 250, easing: "cubic-bezier(.5,0,.3,1)", fill: "both"});
+  // the trail draws itself, and the hookshot flies along it to where the port is now
+  $(".trail").forEach(t => { t.classList.add("wait"); seen([t], () => {
+    t.classList.remove("wait");
+    const way = $(".done", t)[0], svg = $("svg", t)[0];
+    if (innerWidth <= 768) return;
+    const i = new Image(40, 40), len = way.getTotalLength(), sx = svg.clientWidth / 1000, pts = [...Array(41)].map((_, k) => way.getPointAtLength(len * k / 40));
+    i.src = base + "assets/logo-small.png"; i.alt = ""; i.className = "rider"; t.append(i);
+    i.animate(pts.map((p, k) => { const q = pts[Math.min(40, k + 1)], o = pts[Math.max(0, k - 1)]; return {transform: `translate(${p.x * sx - 20}px,${p.y - 58}px) rotate(${Math.atan2(q.y - o.y, (q.x - o.x) * sx) * 57.3 + 45}deg)`}; }), {duration: 2200, delay: 300, easing: "ease-in-out", fill: "both"});
     addEventListener("resize", () => i.remove(), {once: true});
-  });
+  }); });
 
   // numbers count up
   seen($(".tiles b:not(#today)"), b => {
