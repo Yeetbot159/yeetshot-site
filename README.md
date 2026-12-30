@@ -23,3 +23,7 @@ says which page comes from which file and heading. A page whose heading is renam
 To build: `pip install -r requirements.txt`.
 
 `news.py` splits the README's row "Kokiri Forest and everything after it" into three places. The forest keeps the README's own words. It switches itself off once the README has rows for those places.
+
+## git.yeetshot.com
+
+A copy of the YeetShot repository on the web host. `backup/update.sh` makes it, started by a cron job on the host every 10 minutes; the copy is in `~/yeetshot-backup` there, outside the website's folder, and nothing in it is ever deleted. `gitsite.py` and `assets/git.js` are the page in front of it. The address is a second name of the main site (the hosting plan allows two subdomains, docs and wiki), sent to the folder `git` by the rules in `.htaccess`.

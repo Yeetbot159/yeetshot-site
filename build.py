@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
 import datetime, hashlib, json, os, pathlib, re, shutil, html, urllib.request
-import docs, news
+import docs, gitsite, news
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
@@ -329,7 +329,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{docs.URL}/">Wiki</a> · <a href="{base}how-it-works/">How it works</a> · <a href="{REPO}">GitHub</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{docs.URL}/">Wiki</a> · <a href="{base}how-it-works/">How it works</a> · <a href="{REPO}">GitHub</a> · <a href="{gitsite.URL}/">Source backup</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 <script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
@@ -733,6 +733,8 @@ stat = f"""
 page("stats/index.html", "Stats: YeetShot", stat, 1, "Commits and downloads, straight from GitHub.")
 page("history/index.html", "Version history: YeetShot", f"<h1>Version history</h1><p>Every release of the Xbox app, and what it was about. New here? <a href='../stable/'>Get {V}</a>.</p>{history()}", 1, "How YeetShot got here.")
 
+page("git/index.html", "YeetShot source backup", gitsite.BODY, 1, "The whole repository, kept a second time.")
+
 # what the quick search looks through: the headings of every page
 index = []
 for f in sorted(OUT.glob("**/index.html")):
@@ -753,9 +755,10 @@ if D.get("site_url"):
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
-(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n")
+(OUT / ".htaccess").write_text("ErrorDocument 404 /404.html\nRedirectMatch 404 /\\.git\n" + gitsite.HTACCESS)
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 if DOCS:
     docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver, {"status": JOURNEY, "install": pick(D["site_url"] + "/")}, f"{WARNING} You need your own copy of the game.", NEWS and news.SINCE)
+gitsite.build(OUT / "git", ROOT)
 print("Built", OUT)
