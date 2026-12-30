@@ -495,7 +495,11 @@ system version, CPU and GPU details, memory figures and which Windows functions 
 </tr>
 <tr>
 <td data-label="Line"><code>crash_reports\crash_&lt;date&gt;_&lt;time&gt;.txt</code></td>
-<td data-label="Says">why, as far as the logs show, the last status, the memory in use through the last minute, and the last lines of both logs (<code>xbox/app/crash_report.h</code>)</td>
+<td data-label="Says">why, as far as the logs show, the last status, the memory in use through the last minute with how long the window had not answered, the longest time nothing ran, and the last lines of both logs (<code>xbox/app/crash_report.h</code>)</td>
+</tr>
+<tr>
+<td data-label="Line"><code>launcher.log</code>: <code>The app's own storage has ... MB less than as the game started</code></td>
+<td data-label="Says">the console closed the game itself. It saves a copy of the game's memory first, then pauses the app and ends it, which looked like the player's own closing until 4.1.2 (issue 40)</td>
 </tr>
 <tr>
 <td data-label="Line"><code>launcher.log</code>: <code>The menu's graphics are closed while the game runs</code></td>
