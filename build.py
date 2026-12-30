@@ -54,8 +54,8 @@ def read_status(readme):
     rows = []
     for item, text in re.findall(r"^\| *(.+?) *\| *(.+?) *\|$", part, re.M)[2:]:
         plain = text.replace("*", "")
-        label = "Works, roughly" if plain.startswith("Works, roughly") else "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Not known" if plain.startswith("Nobody") else "See details"
-        detail = re.sub(r"^(\*\*)?(Works, roughly|Works|Open)\b[.:]?(\*\*)?[.:]?\s*", "", text)
+        label = "Works, roughly" if plain.startswith("Works, roughly") else "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Reached once" if plain.startswith("Reached once") else "Not known" if plain.startswith("Nobody") else "See details"
+        detail = re.sub(r"^(\*\*)?(Works, roughly|Works|Open|Reached once)\b[.:]?(\*\*)?[.:]?\s*", "", text)
         rows.append({"item": item, "label": label, "detail": detail[:1].upper() + detail[1:]})
     journey = []
     for step, word in [("Install", "installing"), ("Build on the console", "building"), ("Title and menus", "title screen"),
@@ -112,7 +112,7 @@ except Exception as e:
         raise
     print("GitHub could not be read, using data.json:", e)
 
-OPEN = [j for j in D["journey"] if j["state"] == "Open problem"]
+OPEN = [j for j in D["journey"] if j["state"] in ("Open problem", "Reached once")]
 _places = [("the " if j["step"].startswith(("Great", "Lost")) else "") + j["step"] for j in OPEN]
 PLACES = " and ".join([", ".join(_places[:-1])] * (len(_places) > 1) + _places[-1:])
 IN_GAME = any(j["step"] == "Kokiri Forest" and j["state"].startswith("Works") for j in D["journey"])
@@ -133,7 +133,8 @@ WHY = "New fixes land in the nightly first, and each console that tries them sho
 def pick(base):
     """The advice to take the nightly, while that is the advice."""
     return f"""<div class="pick"><p><strong>Right now, we suggest the nightly.</strong> {WHY}</p>
-<p>It is newer and less tried, so it can break in new ways. <a href="{base}nightly/">Get the nightly</a>, then <a href="{base}help/">tell us how it went</a>.</p></div>""" if PICK_NIGHTLY else ""
+<p>It is newer and less tried, so it can break in new ways. <a href="{base}nightly/">Get the nightly</a>, then <a href="{base}help/">tell us how it went</a>.</p></div>""" if PICK_NIGHTLY else f"""<div class="pick"><p><strong>Right now, {V} has the newest fixes.</strong> It is newer than the last nightly, so take it.</p>
+<p>After that, we suggest each new <a href="{base}nightly/">nightly</a>. {WHY} <a href="{base}help/">Tell us how it went</a>.</p></div>""" if RECOMMEND_NIGHTLY else ""
 
 
 def asset(release, name):
