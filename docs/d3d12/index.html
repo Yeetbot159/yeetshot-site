@@ -139,7 +139,9 @@ A sampled 2D texture of 32 MB and more whose storage is all zero is held small t
 <p>ASTC textures are decoded to RGBA8 by a compute pass, or on the CPU with <code>RX_D3D12_ASTC_CPU=1</code>.</p>
 <h3 id="84-dead-render-targets">8.4 Dead render targets</h3>
 <p>The game makes its targets anew in memory it uses again. One that was drawn over is let go, and its resource is kept for
-the next of the same shape (<code>RX_D3D12_TARGET_POOL_MB</code>).</p>
+the next of the same shape (<code>RX_D3D12_TARGET_POOL_MB</code>). One another replaced at the same address goes after 60 presents, on the console after
+8, or 4 near its memory limit (<code>d3d_target_age.h</code>): a shadow map whose size changes with the light left one behind for each size. From 400 MB
+before that limit on, so do the targets of textures the game finalized, 180 presents unused; those it did not finalize stay until the last 150 MB.</p>
 <h3 id="86-a-fragments-depth">8.6 A fragment's depth</h3>
 <p>On Intel's GPUs a pixel shader reads its own depth, at some pixels, one float past the one its depth test stored. It is read
 one float nearer there (<code>RX_D3D12_FRAGZ_NUDGE</code>).</p>
