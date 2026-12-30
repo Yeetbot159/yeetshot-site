@@ -4,3 +4,11 @@ RewriteCond %{HTTP_HOST} !^docs\. [NC]
 RewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]
 RewriteCond %{HTTP:X-Forwarded-Proto} =http
 RewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]
+<IfModule mod_headers.c>
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-14PdcpERSQNzMHcoeFzmzBnR9xglpeNIONfDsZV/dFM=' 'sha256-RkxnnURwQfGcklIy1DShZB/pJc5twRJ4XA/zT0+K7Ks=' 'sha256-uYZrTH6Jti+EUgFvsvhHypo/9BfFgmyzeDpWiTyycCM=' 'sha256-vG6fY7FwpkIv6fF8yHbmMn6EmPJsoHSQHsyiSERk73A='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+Header always set Strict-Transport-Security "max-age=15552000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
