@@ -22,6 +22,8 @@ g() { git -C "$repo" "$@"; }
 
 # into a side room first, so that what is there is not overwritten before it is looked at
 if g fetch -q --no-tags --prune "$from" '+refs/heads/*:refs/incoming/heads/*' '+refs/tags/*:refs/incoming/tags/*'; then
+  # (a file, not <( ): the web host's shell has no /dev/fd)
+  g for-each-ref --format='%(objectname) %(refname)' refs/incoming > "$home/incoming"
   while read -r new ref; do
     to=refs/${ref#refs/incoming/}
     old=$(g rev-parse -q --verify "$to") || old=
@@ -30,7 +32,7 @@ if g fetch -q --no-tags --prune "$from" '+refs/heads/*:refs/incoming/heads/*' '+
       g update-ref "refs/backup/$(date -u +%Y%m%d-%H%M%S)/${to#refs/}" "$old"
     fi
     g update-ref "$to" "$new"
-  done < <(g for-each-ref --format='%(objectname) %(refname)' refs/incoming)
+  done < "$home/incoming"
   date -u +%Y-%m-%dT%H:%M:%SZ > "$home/checked"
   result=ok
 else
