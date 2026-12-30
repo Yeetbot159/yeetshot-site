@@ -57,6 +57,8 @@ lane, do not hold the others back. Beside nothing but stuck ones one small one a
 <p>While the replay waits for a translation or a pipeline it reads the op stream on (<code>d3d_replay.cpp</code> <code>translate_ahead</code>) and starts what the later
 draws and dispatches ask for: their programs' translations, and with <code>RX_D3D12_PIPES_AHEAD=1</code> (the console's) the pipelines of
 those already translated, by the same keys as the draws themselves. The workers then make them side by side.</p>
+<p>Once a minute the log says how many pipelines the draws took, of how many programs, and what sets a program's others apart from the
+nearest (<code>d3d_pipe_variety.h</code>). On the console one that another program had made with the same shaders and state is taken, not made again.</p>
 <h3 id="37-the-pipeline-store">3.7 The pipeline store</h3>
 <p>The driver's compiled form of each pipeline is kept in <code>longshot_d3d12_pipelines.bin</code> (<code>d3d_pipestore.cpp</code>), so that a later
 run does not compile it again. The Xbox's driver lost the device with it in every early run, so there it is off unless
