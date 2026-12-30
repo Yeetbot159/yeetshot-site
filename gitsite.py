@@ -59,6 +59,7 @@ def build(out, root):
     s = s.replace("https://yeetshot.com/git/", URL + "/")
     s = s.replace("</body>", '<script src="assets/git.js"></script>\n</body>')
     f.write_text(s)
+    shutil.rmtree(out / "assets", ignore_errors=True)
     shutil.copytree(root / "assets", out / "assets", ignore=shutil.ignore_patterns("range.js", "docs.*"))
     shutil.copy(out.parent / "assets/search.json", out / "assets/search.json")
     shutil.copy(root / "backup/update.sh", out / "update.sh")
