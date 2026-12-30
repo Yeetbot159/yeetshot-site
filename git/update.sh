@@ -60,8 +60,8 @@ if head=$(g rev-parse -q --verify HEAD); then
   } > "$home/status.txt.new" && mv "$home/status.txt.new" "$home/status.txt"
 fi
 
-# only these three are for visitors; the rest stays outside the website's folder
+# only these three are for visitors; the rest stays outside the website's folder (the site is published with the same links)
 for x in yeetshot.git yeetshot.zip status.txt; do
-  [ "$(readlink "$web/$x")" = "$home/$x" ] || ln -sfn "$home/$x" "$web/$x"
+  [ -e "$web/$x" ] || ln -sfn "$home/$x" "$web/$x"
 done
 echo "$result $(git -C "$repo" rev-parse --short HEAD) $(du -sh "$home" | cut -f1)"
