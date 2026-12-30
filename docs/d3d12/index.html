@@ -60,7 +60,7 @@ those already translated, by the same keys as the draws themselves. The workers 
 run does not compile it again. The Xbox's driver lost the device with it, so there it is off unless
 <code>RX_D3D12_PIPELINE_STORE=1</code>. What a driver took a quarter of a second or
 more over, compute or graphics, is noted in <code>longshot_d3d12_slow_compute.bin</code>, and with <code>RX_D3D12_WARM_COMPUTE=1</code> made ahead at the next
-start on the idle lane, two at a time and those of 30 s or more last (<code>d3d_warm.h</code>). When memory is short, those made ahead that no draw asked for yet are let go, but for those that took a second; at the limit itself those go too.</p>
+start on the idle lane, two at a time (one while the game asks for pipelines, and for 5 s after) and those of 30 s or more last (<code>d3d_warm.h</code>). When memory is short, those made ahead that no draw asked for yet are let go, but for those that took a second; at the limit itself those go too.</p>
 <h3 id="38-the-storage-buffer-tables-in-a-loop">3.8 The storage buffer tables in a loop</h3>
 <p>A program that reads global memory finds the address in one of two ways: in the page table, or by a search of its storage
 buffers. The search written out at each access makes some programs very large, and the console's driver may not finish them.
