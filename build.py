@@ -112,6 +112,7 @@ except Exception as e:
         raise
     print("GitHub could not be read, using data.json:", e)
 
+mark = lambda label: "works" if label.startswith("Works") else "not" if label.startswith("Not") else "open"  # a new word in the README never gets a green tick
 OPEN = [j for j in D["journey"] if j["state"] in ("Open problem", "Reached once")]
 _places = [("the " if j["step"].startswith(("Great", "Lost")) else "") + j["step"] for j in OPEN]
 PLACES = " and ".join([", ".join(_places[:-1])] * (len(_places) > 1) + _places[-1:])
@@ -277,7 +278,7 @@ def readme_html(md):
 
 
 def status_table():
-    return table(["On the console", "State"], [[inline(s["item"]), f"<strong class='pill {s['label'].split()[0].lower()}'>{s['label']}</strong> {inline(s['detail'])}"] for s in D["status"]])
+    return table(["On the console", "State"], [[inline(s["item"]), f"<strong class='pill {mark(s['label'])}'>{s['label']}</strong> {inline(s['detail'])}"] for s in D["status"]])
 
 
 def page(path, title, body, depth, sub=""):
@@ -370,7 +371,7 @@ def trail():
     at = [(round(60 + i * 880 / (n - 1)), 150 if i % 2 else 60) for i in range(n)]
     way = lambda pts: f"M{pts[0][0]} {pts[0][1]}" + "".join(f"C{(a[0] + b[0]) // 2} {a[1]} {(a[0] + b[0]) // 2} {b[1]} {b[0]} {b[1]}" for a, b in zip(pts, pts[1:]))
     trees = "".join(f"<path d='M{x} {y}l{w} {h}h-{2 * w}z'/>" for x, y, w, h in [((i * 137 + 40) % 1000, 8 + (i * 71) % 190, 9 + i % 4 * 3, 34 + i % 3 * 12) for i in range(26)])
-    stops = "".join(f"<li class='{x['state'].split()[0].strip(',').lower()}{' now' if i == now else ''}' style='--x:{at[i][0] / 10}%;--y:{at[i][1] / 16}rem'><button type='button' aria-pressed='{str(i == now).lower()}'>"
+    stops = "".join(f"<li class='{mark(x['state'])}{' now' if i == now else ''}' style='--x:{at[i][0] / 10}%;--y:{at[i][1] / 16}rem'><button type='button' aria-pressed='{str(i == now).lower()}'>"
                     f"<span>{x['step']}</span><b>{x['state']}</b></button><div hidden>{inline(x.get('detail', ''))}</div></li>" for i, x in enumerate(j))
     svg = f"<svg viewBox='0 0 1000 260' preserveAspectRatio='none' aria-hidden='true'><g class='trees'>{trees}</g><path class='rest' d='{way(at[now:]) if now < n - 1 else ''}'/><path class='done' pathLength='1' d='{way(at[:now + 1])}'/></svg>"
     return f"<div class='trail'>{svg}<ol class='journey'>{stops}</ol><div class='mist' aria-hidden='true'></div></div><div class='stop' aria-live='polite'><h3>{j[now]['step']}</h3><p>{inline(j[now].get('detail', ''))}</p></div>"
