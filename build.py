@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
-import datetime, hashlib, json, os, pathlib, re, shutil, html, urllib.request
+import base64, datetime, hashlib, json, os, pathlib, re, shutil, html, urllib.request
 import docs, gitsite, news
 
 ROOT = pathlib.Path(__file__).parent
@@ -761,4 +761,15 @@ if D.get("site_url"):
 if DOCS:
     docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver, {"status": JOURNEY, "install": pick(D["site_url"] + "/")}, f"{WARNING} You need your own copy of the game.", NEWS and news.SINCE)
 gitsite.build(OUT / "git", ROOT)
+
+# What a browser may do with the pages: run only our own scripts (each inline one by its fingerprint), and never show them inside another site
+inline = {base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() for f in OUT.rglob("*.html") for m in re.findall(r"<script>(.*?)</script>", f.read_text(), re.S)}
+POLICY = "; ".join(["default-src 'self'", "script-src 'self' " + " ".join(f"'sha256-{h}'" for h in sorted(inline)), "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+                    "connect-src 'self' https://api.github.com", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"])
+HEADERS = "<IfModule mod_headers.c>\n" + "".join(f'Header always set {k} "{v}"\n' for k, v in {
+    "Content-Security-Policy": POLICY, "Strict-Transport-Security": "max-age=15552000", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()"}.items()) + "</IfModule>\n"
+for f in [OUT / ".htaccess", OUT / "docs/.htaccess"]:
+    if f.exists():
+        f.write_text(f.read_text() + HEADERS)
 print("Built", OUT)
