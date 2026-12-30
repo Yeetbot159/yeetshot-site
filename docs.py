@@ -79,7 +79,7 @@ def cut(md, titles):
     return "\n".join(parts)
 
 
-def build(out, assets, sources, repo, notice, ver):
+def build(out, assets, sources, repo, notice, ver, extra, warning, news):
     """sources: each file's Markdown, by its path in the repository."""
     md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
     text, groups = {}, []
@@ -157,7 +157,7 @@ def build(out, assets, sources, repo, notice, ver):
         full = "YeetShot wiki" if not path else f"{title} · YeetShot wiki"
         doc = template
         for k, v in {"title": html.escape(full), "about": html.escape(about, True), "meta": meta, "nav": nav, "body": body, "edit": edit, "onpage": onpage, "notice": notice,
-                     "repo": repo, "site": SITE, "css": ver("site.css"), "docscss": ver("docs.css"), "docsjs": ver("docs.js"), "top": top, "js": ver("site.js"), "base": base, "home": base or "./"}.items():
+                     "repo": repo, "site": SITE, "css": ver("site.css"), "docscss": ver("docs.css"), "three": " three" if onpage else "", "docsjs": ver("docs.js"), "top": top, "js": ver("site.js"), "base": base, "home": base or "./"}.items():
             doc = doc.replace("{{" + k + "}}", v)
         if path == "404.html":  # served from any address
             doc = re.sub(r'''(?<=[ <])(href|src)=(["'])(?!https?:|#|/)(?:\./)?''', r'\1=\2/', doc)
@@ -175,6 +175,9 @@ def build(out, assets, sources, repo, notice, ver):
             edit = f"<p class='small'>A word missing? <a href='{repo}/issues'>Say so on GitHub</a></p>"
         if p[0] == "troubleshooting":
             body = "<div class='warn' role='note'><p><strong>Never run a command that somebody posts in an issue as a \"fix\".</strong> One such command, posted there, was malware.</p></div>" + body
+        body = extra.get(p[0], '') + body
+        if p[0] == 'status' and news:
+            body = f"<p class='notice'>With players' newest reports, up to {news}.</p>" + body
         heads = re.findall(r"<h2 id=\"([^\"]*)\">(.*?)</h2>", body)
         onpage = "<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul>" + "".join(f"<li><a href='#{i}'>{plain(h)}</a></li>" for i, h in heads) + "</ul></nav>" if len(heads) > 1 else ""
         turn = "".join(f"<a class='{c}' href='../{q[0]}/'><small>{w}</small>{q[1]}</a>" for c, w, q in [("prev", "Before", pages[n - 1] if n else None), ("next", "Next", pages[n + 1] if n + 1 < len(pages) else None)] if q)
@@ -190,13 +193,14 @@ def build(out, assets, sources, repo, notice, ver):
 <p class="lead">How to install it, use it and understand it.</p>
 <p><button class="ask" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>What are you looking for?<kbd>/</kbd></button></p>
 <p class="actions"><a class="btn big" href="install/">Start here: install guide</a> <a class="btn alt big" href="troubleshooting/">Fix a problem</a></p>
-<p class="notice"><strong>Test build, not a finished port.</strong> You need your own copy of the game. <a href="status/">See where it stands</a></p></div>
+<p class="notice"><strong>Test build, not a finished port.</strong> """ + warning + """ <a href="status/">See where it stands</a></p></div>
 <div class="shot" aria-hidden="true"><div class="float"><svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg><img src="assets/logo.webp" alt="" width="619" height="619"></div></div>
 </section>"""
     log = "<section class='log' hidden><h2>Your reading log</h2><p><b></b> <button class='mini' type='button'>Start again</button></p><div class='rail' aria-hidden='true'><i></i></div></section>"
     write("", "Wiki", "How to install, use and understand YeetShot, the experimental Xbox Series X|S port. Follows the project's own repository.", log + cards, top=top)
     write("404.html", "Page not found", "Page not found", "<h1>Page not found</h1><p>The hook missed. Pick a page from the list, or press <kbd>/</kbd> to search.</p>")
     (out / "assets/search.json").write_text(json.dumps(index, ensure_ascii=False))
+    (out / "assets/words.json").write_text(json.dumps([[w, plain(x), slug(w)] for w, x in WORDS]))
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{p}</loc></url>" for p in [""] + [q[0] + "/" for q in pages]) + "</urlset>")
     (out / ".htaccess").write_text("ErrorDocument 404 /404.html\nRewriteEngine On\nRewriteCond %{HTTP_HOST} !^docs\\. [NC]\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\nRewriteCond %{HTTP:X-Forwarded-Proto} =http\nRewriteRule ^(.*)$ https://docs.yeetshot.com/$1 [R=301,L]\n")

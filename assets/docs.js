@@ -56,6 +56,30 @@
     });
   }
 
+  // hard words explain themselves: the first time each one is on a page
+  const base = document.currentScript.src.replace(/assets\/docs\.js.*/, "");
+  if (here && name(here) !== "glossary") fetch(base + "assets/words.json").then(r => r.json()).then(words => {
+    const tip = document.createElement("div");
+    tip.className = "tip"; tip.id = "tip"; tip.setAttribute("role", "tooltip"); tip.hidden = true; document.body.append(tip);
+    const walk = document.createTreeWalker($("main")[0], NodeFilter.SHOW_TEXT, n => n.parentElement.closest("a,code,pre,h1,h2,h3,button,.lead,.end,.trail,.stop,script") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+    const texts = [];
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    words.filter(w => !/^(Build|Stable|Nightly|Longshot)/.test(w[0])).sort((a, b) => b[0].length - a[0].length).forEach(([w, says, id]) => {
+      const re = new RegExp("(?<![\\w-])" + w + "s?(?![\\w-])", /^[A-Z]{2}/.test(w) ? "" : "i"), k = texts.findIndex(t => re.test(t.data));
+      if (k < 0) return;
+      const t = texts[k], m = t.data.match(re), mid = t.splitText(m.index), rest = mid.splitText(m[0].length), a = document.createElement("a");
+      a.className = "word"; a.href = base + "glossary/#" + id; mid.replaceWith(a); a.append(mid); texts.splice(k + 1, 0, rest);
+      const show = () => {
+        tip.innerHTML = "<b></b><span></span>"; tip.firstChild.textContent = w; tip.lastChild.textContent = says; tip.hidden = false; a.setAttribute("aria-describedby", "tip");
+        const r = a.getClientRects()[0], up = r.top > tip.offsetHeight + 12;
+        tip.style.left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - tip.offsetWidth - 16)) + scrollX + "px";
+        tip.style.top = (up ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + scrollY + "px";
+      }, hide = () => { tip.hidden = true; a.removeAttribute("aria-describedby"); };
+      a.onmouseenter = a.onfocus = show; a.onmouseleave = a.onblur = hide;
+    });
+    addEventListener("keydown", e => { if (e.key === "Escape") tip.hidden = true; });
+  }).catch(() => {});
+
   // left and right arrows turn the page
   addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest("input,dialog,pre")) return;

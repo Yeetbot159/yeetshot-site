@@ -25,7 +25,7 @@
 .turn a:not(.btn){flex:1 1 12rem;padding:.8rem 1.1rem;border:2px solid var(--line);border-radius:.9rem;background:var(--card);font-weight:700}
 .turn a:not(.btn):hover{border-color:#7f9d53}
 .turn small{display:block;font-weight:400;color:var(--quiet)}.turn .next{text-align:right}
-@media (min-width:80rem){.cols:has(.onpage){grid-template-columns:15rem minmax(0,1fr) 14rem}.onpage{display:block}}
+@media (min-width:80rem){.cols.three{grid-template-columns:15rem minmax(0,1fr) 14rem}.onpage{display:block}}
 @media (max-width:62rem){
   .cols{grid-template-columns:minmax(0,1fr);gap:0}
   .side{position:static;max-height:none;padding:1rem 0 0}
@@ -51,3 +51,7 @@
 @media (hover:none){.code .mini{opacity:1}.code pre{padding-top:2.8rem}}
 .here{font-size:.8em;text-decoration:none;opacity:0;transition:opacity .15s}:is(h2,h3):hover .here,.here:focus-visible{opacity:1}
 @media (max-width:48rem){.docs .hero{grid-template-columns:1fr;padding-top:1rem}.docs .hero .orb{display:block}}
+.word{color:inherit;text-decoration:underline dotted var(--link);text-underline-offset:.2em;cursor:help}
+.tip{position:absolute;z-index:12;width:max-content;max-width:min(21rem,calc(100vw - 2rem));padding:.7rem 1rem;border:2px solid var(--link);border-radius:.7rem;background:var(--page);box-shadow:0 .5rem 1.6rem #0007;pointer-events:none;line-height:1.45;font-size:.97rem}
+.tip b{display:block;color:var(--link)}
+.docs .trail{margin-top:1.4rem}@media (min-width:48.01rem) and (max-width:90rem){.docs .trail .journey li{width:5.6rem;margin-left:-2.8rem;font-size:.88rem}}

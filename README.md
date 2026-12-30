@@ -21,3 +21,5 @@ Download numbers alone are published every 3 hours. If the releases or the READM
 `docs.py` makes `public/docs` from the Markdown of the YeetShot repository; the subdomain serves that folder. The list at the top of `docs.py`
 says which page comes from which file and heading. A page whose heading is renamed is left out, with a warning in the Publish run.
 To build: `pip install -r requirements.txt`.
+
+`news.py` holds what players reported that the YeetShot README does not say yet. It switches itself off once that README row is changed.

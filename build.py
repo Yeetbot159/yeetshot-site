@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the YeetShot site into ./public. Edit data.json, then run: python3 build.py"""
 import datetime, hashlib, json, os, pathlib, re, shutil, html, urllib.request
-import docs
+import docs, news
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "public"
@@ -54,19 +54,20 @@ def read_status(readme):
     rows = []
     for item, text in re.findall(r"^\| *(.+?) *\| *(.+?) *\|$", part, re.M)[2:]:
         plain = text.replace("*", "")
-        label = "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Not known" if plain.startswith("Nobody") else "See details"
-        detail = re.sub(r"^(\*\*)?(Works|Open)\b[.:]?(\*\*)?[.:]?\s*", "", text)
+        label = "Works, roughly" if plain.startswith("Works, roughly") else "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Not known" if plain.startswith("Nobody") else "See details"
+        detail = re.sub(r"^(\*\*)?(Works, roughly|Works|Open)\b[.:]?(\*\*)?[.:]?\s*", "", text)
         rows.append({"item": item, "label": label, "detail": detail[:1].upper() + detail[1:]})
     journey = []
     for step, word in [("Install", "installing"), ("Build on the console", "building"), ("Title and menus", "title screen"),
-                       ("Opening movies", "opening"), ("Kokiri Forest", "kokiri"), ("The whole game", "whole game")]:
-        state = next((x["label"] for x in rows if word in x["item"].lower()), None)
-        if not state:
+                       ("Opening movies", "opening"), ("Kokiri Forest", "kokiri"), ("Great Deku Tree", "deku tree"), ("Lost Woods", "lost woods"), ("The whole game", "whole game")]:
+        row = next((x for x in rows if word in x["item"].lower()), None)
+        if not row and word in ("deku tree", "lost woods"):  # places with a row of their own only while there is something to say
+            continue
+        if not row:
             raise LookupError(f"the README's status table has no row about: {word}")
-        journey.append({"step": step, "state": state})
-    forest = next(x["detail"] for x in rows if "kokiri" in x["item"].lower())
+        journey.append({"step": step, "state": row["label"], "detail": row["detail"]})
     limits = part.split("**Known limits**")[1].split("\n\nWhat each version")[0]
-    return {"status": rows, "journey": journey, "limits": limits, "open_issues": sorted({int(n) for n in re.findall(r"/issues/(\d+)", forest)})}
+    return {"status": rows, "journey": journey, "limits": limits}
 
 
 def section(readme, title):
@@ -91,6 +92,7 @@ def read_commits():
 
 STABLE = NIGHTLY = None
 DOCS = {}
+NEWS = False
 COMMITS = []
 live = []
 try:  # GitHub knows the newest of everything; data.json is a sample for when it cannot be read
@@ -99,6 +101,7 @@ try:  # GitHub knows the newest of everything; data.json is a sample for when it
     NIGHTLY = next((r for r in live if r["tag_name"] == "xbox-nightly" and not r["draft"]), None)
     D["xbox_stable"] = STABLE["tag_name"][len("xbox-v"):]
     readme, D["last_checked"] = read_readme()
+    readme, NEWS = news.add(readme)
     D.update(read_status(readme))
     COMMITS = read_commits()
     DOCS = {docs.README: readme} | {f: pathlib.Path(os.environ["DOCS_DIR"], f).read_text() if os.environ.get("DOCS_DIR") else github("contents/" + f, "application/vnd.github.raw+json") for f in docs.FILES}
@@ -109,8 +112,11 @@ except Exception as e:
         raise
     print("GitHub could not be read, using data.json:", e)
 
-FOREST_OPEN = any(j["step"] == "Kokiri Forest" and j["state"] != "Works" for j in D["journey"])
-WARNING = "The picture can still go black at Kokiri Forest." if FOREST_OPEN else "This is not a finished port."
+OPEN = [j for j in D["journey"] if j["state"] == "Open problem"]
+_places = [("the " if j["step"].startswith(("Great", "Lost")) else "") + j["step"] for j in OPEN]
+PLACES = " and ".join([", ".join(_places[:-1])] * (len(_places) > 1) + _places[-1:])
+IN_GAME = any(j["step"] == "Kokiri Forest" and j["state"].startswith("Works") for j in D["journey"])
+WARNING = f"It can still crash around {PLACES}." if OPEN else "This is not a finished port."
 V = D["xbox_stable"]
 _n = re.search(r"\d+(?:\.\d+){2,3}", (NIGHTLY or {}).get("name") or "")
 NV = _n.group() if _n else ""
@@ -341,7 +347,22 @@ CERT = """<p>The <strong>certificate</strong> (<code>LongshotXbox.cer</code>) sa
 installed the app without it. It is there for a Windows PC, or if you are asked for one. Each release has its own, so take the
 certificate and the app from the <strong>same</strong> release.</p>"""
 
-JOURNEY = "".join(f"<li class='{j['state'].split()[0].lower()}'><span>{j['step']}</span><b>{j['state']}</b></li>" for j in D["journey"])
+
+
+def trail():
+    """The way through the game as a map: a list on a phone, a winding path where there is room."""
+    j = D["journey"]
+    n, now = len(j), next((i for i, x in enumerate(j) if not x["state"].startswith("Works")), len(j) - 1)
+    at = [(round(60 + i * 880 / (n - 1)), 150 if i % 2 else 60) for i in range(n)]
+    way = lambda pts: f"M{pts[0][0]} {pts[0][1]}" + "".join(f"C{(a[0] + b[0]) // 2} {a[1]} {(a[0] + b[0]) // 2} {b[1]} {b[0]} {b[1]}" for a, b in zip(pts, pts[1:]))
+    trees = "".join(f"<path d='M{x} {y}l{w} {h}h-{2 * w}z'/>" for x, y, w, h in [((i * 137 + 40) % 1000, 8 + (i * 71) % 190, 9 + i % 4 * 3, 34 + i % 3 * 12) for i in range(26)])
+    stops = "".join(f"<li class='{x['state'].split()[0].strip(',').lower()}{' now' if i == now else ''}' style='--x:{at[i][0] / 10}%;--y:{at[i][1]}px'><button type='button' aria-pressed='{str(i == now).lower()}'>"
+                    f"<span>{x['step']}</span><b>{x['state']}</b></button><div hidden>{inline(x.get('detail', ''))}</div></li>" for i, x in enumerate(j))
+    svg = f"<svg viewBox='0 0 1000 260' preserveAspectRatio='none' aria-hidden='true'><g class='trees'>{trees}</g><path class='rest' d='{way(at[now:]) if now < n - 1 else ''}'/><path class='done' pathLength='1' d='{way(at[:now + 1])}'/></svg>"
+    return f"<div class='trail'>{svg}<ol class='journey'>{stops}</ol><div class='mist' aria-hidden='true'></div></div><div class='stop' aria-live='polite'><h3>{j[now]['step']}</h3><p>{inline(j[now].get('detail', ''))}</p></div>"
+
+
+JOURNEY = trail()
 SUPPORT = f"""<section class="call kofi">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg>
 <div><h2>Support YeetShot</h2>
@@ -351,6 +372,9 @@ SUPPORT = f"""<section class="call kofi">
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
     ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
+NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>We are in the game</h2>
+<p>Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S.</p>
+<p>{f"Not there yet: the game still crashes around {PLACES}." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
 home = f"""
 <section class="hero">
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -367,9 +391,10 @@ home = f"""
 </div></div>
 </section>
 
+{NEWSBOX}
 <h2>How far it gets today</h2>
-<ol class="journey">{JOURNEY}</ol>
-<p>From the project's README, last changed {D['last_checked']}. <a href="status/">Read the full status</a></p>
+{JOURNEY}
+<p>Press a stop to read about it. <a href="status/">Read the full status</a></p>
 
 <h2>How it goes</h2>
 <ol class="steps"><li><h3>Install the app</h3><p>On your console in Developer Mode, from a phone or PC.</p></li><li><h3>Add your own game files</h3><p>On a USB drive that you plug into the console.</p></li><li><h3>Build and play</h3><p>Right on the console. The first build takes 20 minutes to 2 hours.</p></li></ol>
@@ -477,16 +502,15 @@ try{localStorage.setItem(k,JSON.stringify(b.filter(function(y){return y.checked}
 """
 page("install/index.html", "Install YeetShot", install, 1, "Five steps, from the download to the title screen. Easy to follow on a phone beside the TV.")
 
-issues = ", ".join(f"<a href='{REPO}/issues/{n}'>issue {n}</a>" for n in D["open_issues"])
 status = f"""
 <h1>Where it stands</h1>
 <p class="notice">This is a test build, not a finished port.</p>
-<p>This page follows "Where it stands" in <a href="{REPO}#where-it-stands">the project's README</a>, last changed <time datetime="{D['last_checked']}">{D['last_checked']}</time>.</p>
-<ol class="journey">{JOURNEY}</ol>
+<p>This page follows "Where it stands" in <a href="{REPO}#where-it-stands">the project's README</a>, last changed <time datetime="{D['last_checked']}">{D['last_checked']}</time>{f", with players' newest reports up to {news.SINCE}" if NEWS else ""}.</p>
+{JOURNEY}
 <h2>In detail</h2>
 {status_table()}
 <p>Frame rates in a menu or a movie say nothing about the rest of the game.</p>
-{f"<h2>The open problem</h2><p>At Kokiri Forest the picture can go black or stand still while the sound goes on. Reports are in {issues}.</p>" if FOREST_OPEN else ""}
+{f"<h2>Open problems</h2><ul>" + "".join(f"<li><strong>{x['step']}:</strong> {inline(x['detail'])}</li>" for x in OPEN) + "</ul><p>Got further, or stopped somewhere else? <a href='../help/'>Tell us</a>, with the logs.</p>" if OPEN else ""}
 <h2>Known limits</h2>
 {notes(D["limits"])}
 <p>Xbox One is not supported, and the app does not run on a console in Retail mode.</p>
@@ -500,7 +524,9 @@ problems = [
     ("The build has not moved for hours", "You probably left the app, and the console paused it. Keep it on the screen, and press Build again if it closed."),
     ("The build failed", "Press Build again: what is compiled is kept. If it fails at the same place, report it with <code>build.log</code>."),
     ("Sound but no picture", "On a first start, wait a few minutes. If it stays, leave it running for another minute before you close it, so the log says how far it got."),
-    ("The picture goes black or stands still at Kokiri Forest", "The known open problem. Use the optimised files and the default Graphics tab. Wait about 90 seconds before you close the app, so the log can say what it waited for. Then start it again and load the same place, up to four times: each start leaves out what the graphics driver stopped in. Then send the logs."),
+    ("The game crashes in the Lost Woods, or on the way to the Great Deku Tree", "Known, and being worked on. Save before you go there. Use the optimised files and the default Graphics tab, and try the newest <a href='../nightly/'>nightly</a>. If it still stops, send the logs and the crash report."),
+    ("The game slows down to almost nothing", "Mostly a sign that the memory is full. The newest version handles that better, so update first. Precompile before you play, and use the optimised files."),
+    ("The picture goes black or stands still, and the sound goes on", "Wait about 90 seconds before you close the app, so the log can say what it waited for. Then start it again and load the same place, up to four times: each start leaves out what the graphics driver stopped in. Then send the logs."),
     ('"Graphics device lost"', "The console's graphics driver stopped. Close the app and start it again. The next start can leave out what it stopped in, so something may be missing from the picture. Please send the logs."),
     ("The controller does nothing in the game", "The game was built by a version before 4.0.40. Press Build again."),
 ]
@@ -613,7 +639,7 @@ page("stable/index.html", f"YeetShot stable {V} for Xbox", release_page(STABLE, 
      f'<p class="notice">Still a test build. {WARNING} <a href="../status/">See what works</a></p>'), 1, "The version for most people.")
 page("nightly/index.html", "YeetShot nightly for Xbox", release_page(NIGHTLY, "Nightly", NV, "xbox-nightly", NDL, NCER,
      f"""<p class="notice"><strong>For testers.</strong> It passed the automatic checks, and usually nobody has run it on a console yet. Want the safer choice? Take <a href="../stable/">stable</a>.</p>
-<p>{"Right now the project needs to know one thing most: does Kokiri Forest show, and stay?" if FOREST_OPEN else "Does it work for you?"} <a href="{REPO}/issues">Tell us either way</a>, with your console, the version{f" ({NV})" if NV else ""} and the logs. <a href="../help/">Which logs?</a></p>"""), 1, "The newest fixes, built automatically when the code changes.")
+<p>{f"Right now the project needs to know one thing most: what happens around {PLACES}?" if OPEN else "Does it work for you?"} <a href="{REPO}/issues">Tell us either way</a>, with your console, the version{f" ({NV})" if NV else ""} and the logs. <a href="../help/">Which logs?</a></p>"""), 1, "The newest fixes, built automatically when the code changes.")
 
 credits = [("NotRexed", "Hookshot, where all of this began, and the a64-kit tools"), ("The Longshot contributors (Magic Bean team)", "the recompiler, the Vulkan renderer, the mods and the in-game menu"),
            ("nyannoying", "the first Direct3D 12 renderer, written for Longshot"), ("Eden and Eglantine", "the shader recompiler"), ("suyu", "graphics decoders and the AArch64 translator"),
@@ -716,5 +742,5 @@ if D.get("site_url"):
 (OUT / ".well-known").mkdir(exist_ok=True)  # shows Discord that this website is ours; public on purpose
 (OUT / ".well-known/discord").write_text("dh=f7af67ad9a7cf811f204a53c5e4cb9b726b8fa63")
 if DOCS:
-    docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver)
+    docs.build(OUT / "docs", ROOT / "assets", DOCS, REPO, NOTICE, ver, {"status": JOURNEY}, f"{WARNING} You need your own copy of the game.", NEWS and news.SINCE)
 print("Built", OUT)

@@ -20,7 +20,7 @@ document.documentElement.dataset.theme = (() => { try { return localStorage.getI
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="brand" href="{{home}}"><img src="{{base}}assets/logo-small.png" alt="" width="40" height="40">YeetShot <span>Wiki</span></a><nav aria-label="Main"><a href="{{site}}/">Website</a><a href="{{site}}/releases/">Downloads</a><a href="{{repo}}">GitHub</a></nav><div class="tools"><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button></div></div></header>
 {{top}}
-<div class="cols">
+<div class="cols{{three}}">
 <nav class="side" aria-label="Wiki"><details open><summary>All pages</summary>{{nav}}</details></nav>
 <main id="main">
 {{body}}

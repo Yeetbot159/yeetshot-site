@@ -4,8 +4,8 @@
 :root[data-theme=light]{--page:#f6efdf;--card:#fffaf0;--raised:#eadfc8;--line:#cbb998;--text:#2a1c12;--quiet:#665239;--btn:#4c6630;--hover:#587538;--link:#84450d;--leaf:#3d5722;--green:#e7f0d8;--amber:#fbeccb;--hero:#d5e6c8;--stripe:#ffffff40;--glow:#fff3b0cc;--tree1:#8fb07a;--shine:#a9573c;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text);font:1.0625rem/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-wrap:break-word}
-.bar,main,footer{max-width:64rem;margin:0 auto;padding:1rem}
-main>p,main>ul:not([class]),main>ol:not([class]){max-width:46rem}
+.bar,main,footer{max-width:74rem;margin:0 auto;padding:1rem}
+main>p,main>ul:not([class]),main>ol:not([class]){max-width:50rem}
 header{background:var(--page);border-bottom:1px solid var(--line)}
 .bar{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;justify-content:space-between;padding-block:.5rem}
 .brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.3rem;text-decoration:none;color:var(--text)}
@@ -45,7 +45,7 @@ h1{font-weight:800;letter-spacing:-.02em}
 main h2{font-size:1.7rem;font-weight:800}
 .ic{width:2.4rem;height:2.4rem;flex:none;fill:none;stroke:var(--link);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* front page: the hookshot flies in on its chain */
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:center;min-height:min(36rem,80vh);margin-inline:calc(50% - 50vw);padding:1.5rem max(1rem,calc(50vw - 31rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 74% 48%,var(--glow),transparent 26rem),repeating-linear-gradient(135deg,var(--stripe) 0 2rem,transparent 2rem 4rem),var(--hero)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:center;min-height:min(36rem,80vh);margin-inline:calc(50% - 50vw);padding:1.5rem max(1rem,calc(50vw - 36rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 74% 48%,var(--glow),transparent 26rem),repeating-linear-gradient(135deg,var(--stripe) 0 2rem,transparent 2rem 4rem),var(--hero)}
 main:has(.hero){padding-top:0}
 .hero h1{font-size:clamp(3.2rem,9vw,5.8rem);line-height:1;margin:.3rem 0 1rem}
 .hero-text{position:relative;z-index:1}
@@ -111,12 +111,12 @@ main:has(.hero){padding-top:0}
 .hearts svg{position:absolute;left:-14px;top:-14px;width:28px;height:28px;fill:#d9694a;stroke:#f2e3c6;stroke-width:1.5}
 .hearts svg:nth-child(3n){fill:#e3b451}
 /* heading strip of the other pages */
-.banner{position:relative;margin-inline:calc(50% - 50vw);padding:2rem max(1rem,calc(50vw - 31rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 50%,var(--glow),transparent 20rem),repeating-linear-gradient(135deg,var(--stripe) 0 2rem,transparent 2rem 4rem),var(--hero);margin-bottom:1.5rem}
+.banner{position:relative;margin-inline:calc(50% - 50vw);padding:2rem max(1rem,calc(50vw - 36rem));overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 50%,var(--glow),transparent 20rem),repeating-linear-gradient(135deg,var(--stripe) 0 2rem,transparent 2rem 4rem),var(--hero);margin-bottom:1.5rem}
 main:has(.banner){padding-top:0}
 .banner>div{position:relative;z-index:1;max-width:40rem}
 .banner h1{margin:0;font-size:clamp(2.2rem,6vw,3.4rem)}
 .banner p{margin:.5rem 0 0;font-size:1.15rem}
-.banner img{position:absolute;right:max(1rem,calc(50vw - 31rem));top:50%;width:15rem;height:auto;transform:translateY(-50%)}
+.banner img{position:absolute;right:max(1rem,calc(50vw - 36rem));top:50%;width:15rem;height:auto;transform:translateY(-50%)}
 /* stable and nightly */
 .chans,.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem}
 .chan:hover{box-shadow:0 0 2.5rem #7f9d5340}.ni:hover{box-shadow:0 0 2.5rem #d8a84040}
@@ -138,7 +138,7 @@ body:has(.toc) .reel{display:none!important}
 .tiles{list-style:none;padding:0;margin:1.5rem 0;display:flex;flex-wrap:wrap;gap:1rem 3rem}
 .tiles b{display:block;font-size:2.4rem;line-height:1.1;font-weight:800}
 .tiles span{color:var(--quiet)}
-.bars{max-width:46rem}
+.bars{max-width:50rem}
 .bars,.bars caption{display:block}
 .bars caption{text-align:left;font-weight:700;padding-bottom:.6rem}
 .bars thead{position:absolute;left:-999rem}
@@ -223,7 +223,7 @@ html:not([data-theme]) .icon{display:none}
 .find a:hover,.find a:focus{background:var(--raised)}
 .find a small{color:var(--quiet);text-align:right}
 /* version history */
-.tl{list-style:none;margin:2rem 0;padding:0 0 0 1.6rem;border-left:3px solid #7f9d53;max-width:46rem}
+.tl{list-style:none;margin:2rem 0;padding:0 0 0 1.6rem;border-left:3px solid #7f9d53;max-width:50rem}
 .tl li{position:relative;padding-bottom:1.6rem;transition:opacity .4s,translate .4s}
 .tl li::before{content:"";position:absolute;left:-2.25rem;top:.3rem;width:1rem;height:1rem;border-radius:50%;background:#7f9d53;border:3px solid var(--page);transition:scale .4s cubic-bezier(.3,1.8,.5,1)}
 .tl li:first-child::before{background:var(--link)}
@@ -308,7 +308,6 @@ html:not([data-theme]) .icon{display:none}
 .journey li:nth-child(4)::before,.journey li:nth-child(4)::after{transition-delay:0.9s}
 .journey li:nth-child(5)::before,.journey li:nth-child(5)::after{transition-delay:1.2s}
 .journey li:nth-child(6)::before,.journey li:nth-child(6)::after{transition-delay:1.5s}
-.bar{max-width:74rem}
 @media (max-width:70rem){.bar nav{order:3;flex:0 0 100%}}
 @media (max-width:30rem){.love span{position:absolute;left:-999rem}.tools{gap:.1rem}.love{padding:.5rem}.love svg{width:1.4rem;height:1.4rem}.tools .btn{padding:.4rem .8rem;margin-left:.3rem}.icon{width:2.1rem;height:2.1rem}.brand{font-size:1.15rem;gap:.3rem}}
 @media (max-width:24rem){.brand{font-size:0}}
@@ -319,7 +318,7 @@ html:not([data-theme]) .icon{display:none}
 nav a.wiki:not(.btn){display:inline-flex;gap:.4rem;align-items:center;padding:.25rem .8rem;border:2px solid var(--link);border-radius:2rem;color:var(--link);font-weight:700}
 nav a.wiki:not(.btn):hover{background:var(--link);color:var(--page)}
 .btn.wiki{display:inline-flex;gap:.6rem;align-items:center}
-.shelf{list-style:none;display:flex;align-items:flex-end;justify-content:center;gap:4px;max-width:46rem!important;margin:2.5rem 0 1.6rem;padding:0 1rem;border-bottom:14px solid #6b4a30;border-radius:0 0 6px 6px;box-shadow:0 14px 18px -10px #0008}
+.shelf{list-style:none;display:flex;align-items:flex-end;justify-content:center;gap:4px;max-width:50rem!important;margin:2.5rem 0 1.6rem;padding:0 1rem;border-bottom:14px solid #6b4a30;border-radius:0 0 6px 6px;box-shadow:0 14px 18px -10px #0008}
 .shelf li{flex:1 1 0;max-width:4.6rem;margin:0}
 .shelf a{display:flex;align-items:center;justify-content:center;height:var(--h,13rem);color:#fff;font-weight:700;text-decoration:none;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#0004,#fff2 18%,transparent 40%,#0003),var(--c,#536d36);box-shadow:inset 0 1.1rem 0 -.95rem #e3b451,inset 0 -1.4rem 0 -1.25rem #e3b451;transition:transform .3s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
 .shelf span{writing-mode:vertical-rl;rotate:180deg;white-space:nowrap}
@@ -329,3 +328,36 @@ nav a.wiki:not(.btn):hover{background:var(--link);color:var(--page)}
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.shelf li{animation:book both;animation-timeline:view();animation-range:entry 10% cover 35%}.shelf li:nth-child(even){animation-range:entry 25% cover 42%}}}
 @keyframes book{from{opacity:0;transform:translateY(-6rem) rotate(9deg)}}
 @media (max-width:22rem){.bar nav{gap:.1rem .5rem;font-size:.86rem}nav a.wiki:not(.btn){padding:.2rem .5rem}}
+/* the trail: the way through the game as a map */
+.journey button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1.3;text-align:inherit;cursor:pointer}
+.journey button:hover span,.journey [aria-pressed=true] span{color:var(--link)}.journey [aria-pressed=true] span{text-decoration:underline;text-underline-offset:.25em}
+.trail>svg,.mist{display:none}
+.stop{margin-top:1.2rem;padding:.8rem 1.2rem;border-left:.3rem solid var(--link);background:var(--card);border-radius:0 .6rem .6rem 0}
+.stop h3{margin:0}.stop p{margin:.3rem 0 0}
+.news{position:relative;overflow:hidden;margin-top:2rem;padding:1.2rem 1.6rem;border:2px solid var(--link);border-radius:.9rem;background:radial-gradient(circle at 92% 20%,var(--glow),transparent 18rem),var(--green)}
+.news h2{margin:.5rem 0 .2rem}.news p{margin:.3rem 0;max-width:50rem}
+.journey li:nth-child(7)::after{transition-delay:1.8s}.journey li:nth-child(8)::after{transition-delay:2.1s}
+@media (min-width:48.01rem){
+  .trail{position:relative;height:260px;margin:1.5rem 0 0;border:2px solid var(--line);border-radius:.9rem;overflow:hidden;background:radial-gradient(circle at 20% 0,var(--glow),transparent 28rem),var(--hero)}
+  .trail>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+  .trees{fill:var(--tree1);stroke:none}
+  .trail .done,.trail .rest{fill:none;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .trail .rest{stroke:var(--quiet);stroke-width:4;stroke-dasharray:2 12;opacity:.7}
+  .trail .done{stroke:#d8a840;stroke-dasharray:1;transition:stroke-dashoffset 2.2s .3s ease-in-out;vector-effect:none}
+  .trail.wait .done{stroke-dashoffset:1}
+  .trail .journey{display:block;position:absolute;inset:0;margin:0}
+  .trail .journey li{position:absolute;left:var(--x);top:calc(var(--y) - .9rem);width:7.4rem;margin-left:-3.7rem;z-index:2}
+  .trail .journey li::before{display:none}
+  .trail .journey span,.trail .journey b{text-shadow:0 0 6px var(--page),0 0 6px var(--page),0 0 3px var(--page)}
+  .trail .journey b{color:var(--text)}
+  .trail.wait li::after{transform:scale(0)}
+  .trail .now::after{animation:ping 1.6s ease-out infinite}
+  .trail .rider{left:0;top:0;z-index:3}
+  .mist{display:block;position:absolute;z-index:1;inset:0 -10% 0 82%;pointer-events:none;background:radial-gradient(closest-side,var(--quiet),transparent) 0 20%/60% 70% no-repeat,radial-gradient(closest-side,var(--quiet),transparent) 60% 80%/70% 80% no-repeat;opacity:.28;filter:blur(8px);animation:mist 9s ease-in-out infinite alternate}
+}
+@keyframes ping{from{box-shadow:0 0 0 0 #d8a840aa}to{box-shadow:0 0 0 1.1rem #d8a84000}}
+@keyframes mist{to{transform:translateX(-2.5rem)}}
+/* big screens: everything grows a little, so the page does not look lost */
+@media (min-width:105rem){:root{font-size:112.5%}}
+@media (min-width:140rem){:root{font-size:131.25%}}
+.trail .journey b{white-space:nowrap}
