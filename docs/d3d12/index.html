@@ -49,9 +49,9 @@ translator's sources, the GPU's abilities and the switches that change the outpu
 <p>Translation's second half and every pipeline are jobs on worker threads (<code>d3d_jobs.cpp</code>, <code>RX_D3D12_WORKERS</code>). A job runs
 once, on a worker or on the thread that waits for it. A draw that may be left out is left out while its pipeline is made;
 the others wait, <code>RX_D3D12_PIPE_WAIT_S</code> seconds at most where that is set: the frames' waits together (<code>PipeWaits</code>), then one second each until half as much again has gone by, a second that got its pipeline counted as a quarter. After that they are left out too until their pipelines are made; two seconds without a wait give one back. A small pipeline waited for gets a thread of its
-own when large ones hold every worker, if there is memory for it. Work nothing waits for goes on the idle lane. Near the
+own after a quarter of a second when large ones hold every worker, one at a time, while its 64 MB fit under the limit with what large ones past the first may take yet. Work nothing waits for goes on the idle lane. Near the
 memory limit one pipeline is made at a time, and small ones (32 KB of DXIL at most) beside it while there is room; one stuck in the driver for <code>RX_D3D12_STUCK_S</code> seconds, and one on the idle
-lane, do not hold the others back.</p>
+lane, do not hold the others back. Beside nothing but stuck ones one small one at a time goes on, down to the last 160 MB.</p>
 <p>While the replay waits for a translation or a pipeline it reads the op stream on (<code>d3d_replay.cpp</code> <code>translate_ahead</code>) and starts what the later
 draws and dispatches ask for: their programs' translations, and with <code>RX_D3D12_PIPES_AHEAD=1</code> (the console's) the pipelines of
 those already translated, by the same keys as the draws themselves. The workers then make them side by side.</p>
