@@ -169,9 +169,9 @@
     t.classList.remove("wait");
     const way = $(".done", t)[0], svg = $("svg", t)[0];
     if (innerWidth <= 768) return;
-    const i = new Image(40, 40), len = way.getTotalLength(), sx = svg.clientWidth / 1000, pts = [...Array(41)].map((_, k) => way.getPointAtLength(len * k / 40));
+    const i = new Image(40, 40), len = way.getTotalLength(), sx = svg.clientWidth / 1000, sy = svg.clientHeight / 260, pts = [...Array(41)].map((_, k) => way.getPointAtLength(len * k / 40));
     i.src = base + "assets/logo-small.png"; i.alt = ""; i.className = "rider"; t.append(i);
-    i.animate(pts.map((p, k) => { const q = pts[Math.min(40, k + 1)], o = pts[Math.max(0, k - 1)]; return {transform: `translate(${p.x * sx - 20}px,${p.y - 58}px) rotate(${Math.atan2(q.y - o.y, (q.x - o.x) * sx) * 57.3 + 45}deg)`}; }), {duration: 2200, delay: 300, easing: "ease-in-out", fill: "both"});
+    i.animate(pts.map((p, k) => { const q = pts[Math.min(40, k + 1)], o = pts[Math.max(0, k - 1)]; return {transform: `translate(${p.x * sx - 20}px,${p.y * sy - 58}px) rotate(${Math.atan2((q.y - o.y) * sy, (q.x - o.x) * sx) * 57.3 + 45}deg)`}; }), {duration: 2200, delay: 300, easing: "ease-in-out", fill: "both"});
     addEventListener("resize", () => i.remove(), {once: true});
   }); });
 
