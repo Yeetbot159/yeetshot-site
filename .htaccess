@@ -1,2 +1,22 @@
 ErrorDocument 404 /404.html
 RedirectMatch 404 /\.git
+Options +FollowSymLinks
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^git\. [NC]
+RewriteRule ^git(?:/(.*))?$ https://git.yeetshot.com/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^git\. [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(?!\.well-known)(.*)$ https://git.yeetshot.com/$1 [R=301,L]
+RewriteRule ^git/update\.sh$ - [R=404,L]
+RewriteCond %{HTTP_HOST} ^git\. [NC]
+RewriteRule ^yeetshot(\.git)?/?$ https://git.yeetshot.com/ [R=302,L]
+RewriteCond %{HTTP_HOST} ^git\. [NC]
+RewriteRule ^(assets/.+|status\.txt|yeetshot\.zip|yeetshot\.git/.+|index\.html)?$ git/$1 [L]
+RewriteCond %{HTTP_HOST} ^git\. [NC]
+RewriteRule ^(?!git/|\.well-known)(.+)$ https://yeetshot.com/$1 [R=302,L]
+<IfModule mod_headers.c>
+<FilesMatch "^(refs|HEAD|packs|status\.txt|yeetshot\.zip)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

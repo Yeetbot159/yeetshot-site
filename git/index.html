@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YeetShot source backup</title>
+<meta name="description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta property="og:title" content="YeetShot source backup">
+<meta property="og:description" content="Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included.">
+<meta name="theme-color" content="#0b140f">
+<script>
+document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("yeetshot-theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+</script>
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css?v=fff30b4b">
+<link rel='canonical' href='https://git.yeetshot.com/'><meta property='og:url' content='https://git.yeetshot.com/'><meta property='og:image' content='https://yeetshot.com/assets/share.png'><meta name='twitter:card' content='summary_large_image'>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="https://yeetshot.com/"><img src="assets/logo-small.png" alt="" width="40" height="40">YeetShot</a><nav aria-label="Main"><a href='https://yeetshot.com/install/'>Install</a><a href='https://yeetshot.com/releases/'>Downloads</a><a href='https://yeetshot.com/status/'>Status</a><a href='https://yeetshot.com/help/'>Help</a><a class=wide href='https://yeetshot.com/how-it-works/'>How it works</a><a class="wiki" href="https://docs.yeetshot.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2.5 4.500v14C6 18 9 18 12 20c3-2 6-2 9.500-1.500v-14C18 4 15 4 12 6zM12 6v14"/><path class="leaf" d="M12 6c3-2 6-2 9.500-1.500v14C18 18 15 18 12 20z"/></svg>Wiki</a><a class="wide" href="https://github.com/Yeetbot159/Yeetshot">GitHub</a></nav><div class="tools"><a class="love" href="https://ko-fi.com/yeetbot159"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"/></svg><span>Support</span></a><button class="icon finder" type="button" aria-label="Search this site" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button><button class="icon theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="bite" cx="17" cy="7" r="6.5"/></mask><circle class="disc" cx="12" cy="12" r="5" mask="url(#moon)"/><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button><a class="btn" href="https://github.com/Yeetbot159/Yeetshot/releases/download/xbox-v4.1.2/Longshot.msix">Download</a></div></div></header>
+<main id="main">
+<div class='banner'><div><h1>YeetShot source backup</h1><p>The whole repository, kept a second time.</p></div><img src='assets/logo.webp' alt='' width='619' height='619'></div>
+<div class="files gits">
+<div><strong>Get everything, with its history</strong><pre class="clone">git clone https://git.yeetshot.com/yeetshot.git</pre><p class="actions"><button class="btn" type="button" id="copy" hidden>Copy the command</button></p></div>
+<div><strong>Only the newest files</strong><p>The source code as one file, no Git needed.</p><p class="actions"><a class="btn" href="yeetshot.zip">Download the ZIP</a></p><p class="small" id="zip"></p></div>
+</div>
+<p class="notice" id="fresh" aria-live="polite">A copy of <a href="https://github.com/Yeetbot159/Yeetshot">the GitHub repository</a>, kept on another server and updated by itself.</p>
+<ul class="tiles" id="nums" hidden></ul>
+<h2>Newest changes</h2>
+<ul class="log" id="commits"><li>The list needs JavaScript. The backup does not: the command above works without it.</li></ul>
+<h2>Branches</h2>
+<ul class="log" id="branches"></ul>
+<h2>What this is for</h2>
+<ul>
+<li><strong>GitHub is the home of the project.</strong> Problems, changes and the finished app all live <a href="https://github.com/Yeetbot159/Yeetshot">there</a>. Use this page when GitHub is down, or when you want a second source.</li>
+<li><strong>Nothing gets lost.</strong> Branches and tags that go away on GitHub stay here.</li>
+<li><strong>Read only.</strong> You can clone from here, not push to it.</li>
+<li><strong>Source code only.</strong> No app to install, no issues and no game files. The app is on <a href="https://yeetshot.com/releases/">the downloads page</a>.</li>
+</ul>
+<h3>Already have a clone?</h3>
+<pre>git remote add backup https://git.yeetshot.com/yeetshot.git
+git fetch backup</pre>
+
+</main>
+<div class="reel" aria-hidden="true"><i></i></div>
+<footer>
+<p>YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.</p>
+<p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
+<p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
+<p><a href="https://docs.yeetshot.com/">Wiki</a> · <a href="https://yeetshot.com/how-it-works/">How it works</a> · <a href="https://github.com/Yeetbot159/Yeetshot">GitHub</a> · <a href="https://git.yeetshot.com/">Source backup</a> · <a href="https://yeetshot.com/launcher/">Launcher</a> · <a href="https://yeetshot.com/releases/">Downloads</a> · <a href="https://yeetshot.com/stable/">Stable</a> · <a href="https://yeetshot.com/nightly/">Nightly</a> · <a href="https://yeetshot.com/credits/">Credits and licence</a> · <a href="https://yeetshot.com/history/">Version history</a> · <a href="https://yeetshot.com/stats/">Stats</a> · <a href="https://yeetshot.com/range/">Target practice</a> · <a href="https://ko-fi.com/yeetbot159">Support on Ko-fi</a></p>
+</footer>
+<script src="assets/site.js?v=21a43ec7"></script>
+<script src="assets/git.js"></script>
+</body>
+</html>
