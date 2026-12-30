@@ -43,7 +43,7 @@ RewriteRule ^yeetshot(\\.git)?/?$ https://git.yeetshot.com/ [R=302,L]
 RewriteCond %{HTTP_HOST} ^git\\. [NC]
 RewriteRule ^(assets/.+|status\\.txt|yeetshot\\.zip|yeetshot\\.git/.+|index\\.html)?$ git/$1 [L]
 RewriteCond %{HTTP_HOST} ^git\\. [NC]
-RewriteRule ^(?!git/|\\.well-known)(.+)$ https://yeetshot.com/$1 [R=302,L]
+RewriteRule ^(?!git/|404\\.html|\\.well-known)(.+)$ https://yeetshot.com/$1 [R=302,L]
 <IfModule mod_headers.c>
 <FilesMatch "^(refs|HEAD|packs|status\\.txt|yeetshot\\.zip)$">
 Header set Cache-Control "no-cache"
