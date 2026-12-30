@@ -3,7 +3,7 @@ import re
 import shutil
 
 URL = "https://git.yeetshot.com"
-FILES = ["yeetshot.git", "yeetshot.zip", "status.txt"]  # links made on the web host, never part of this repository
+FILES = ["yeetshot.git", "yeetshot.zip", "status.txt"]  # in ~/yeetshot-backup on the web host, four folders up from public_html/git
 BODY = f"""
 <h1>YeetShot source backup</h1>
 <div class="files gits">
@@ -63,5 +63,8 @@ def build(out, root):
     shutil.copytree(root / "assets", out / "assets", ignore=shutil.ignore_patterns("range.js", "docs.*"))
     shutil.copy(out.parent / "assets/search.json", out / "assets/search.json")
     shutil.copy(root / "backup/update.sh", out / "update.sh")
+    for x in FILES:  # links, published with the site: each publish empties the folder on the host
+        (out / x).unlink(missing_ok=True)
+        (out / x).symlink_to("../../../../yeetshot-backup/" + x)
     left = re.findall(r"""(?:href|src)=["']\.\./[^"']*""", s)
     assert not left, left
