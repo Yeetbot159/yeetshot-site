@@ -108,7 +108,7 @@ with the controller (D-pad, A):</p>
 </tr>
 <tr>
 <td data-label="Row">Precompile</td>
-<td data-label="What it does">Makes the game's shaders and its slowest pipelines before you play, with a bar and the time left (<a href="../d3d12/#39-the-preparation">how</a>). The shaders stay in the app's <code>LocalState\cache</code> (up to about 3 GB) until an update changes them; the pipelines only until YeetShot closes, so press Play right after. A twice stops it. D3D12 only</td>
+<td data-label="What it does">Makes the game's shaders and pipelines before you play, with a bar and the time left (<a href="../d3d12/#39-the-preparation">how</a>). The shaders stay in the app's <code>LocalState\cache</code> (up to about 3 GB) until an update changes them. The first time it tests whether your console can keep pipelines too (up to 1 GB more). If it can, it makes all of them once. If not, it makes as many as fit in memory, and they last only until YeetShot closes, so press Play right after: the page says which. A twice stops it. D3D12 only</td>
 </tr>
 <tr>
 <td data-label="Row">Play</td>
