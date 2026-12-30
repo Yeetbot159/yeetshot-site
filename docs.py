@@ -21,7 +21,7 @@ GROUPS = [
         ("repository", "What is in the repository", "Which folder holds what.", README, ["What is in this repository"]),
     ]),
     ("Develop", [
-        ("contributing", "Contributing", "What helps, and the one rule without exceptions.", README, ["Contributing"]),
+        ("contributing", "Contributing", "What helps, and the one rule without exceptions.", README, ["Contributing", "Talk and support"]),
         ("building", "Build from source", "Make the Xbox package yourself.", README, ["Building from source"]),
         ("xbox", "The Xbox side", "The app, the loader, the host layer, the probe and the logs.", "xbox/README.md", []),
         ("d3d12", "The Direct3D 12 renderer", "How the game's drawing gets onto the console.", "docs/d3d12.md", []),

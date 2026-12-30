@@ -210,6 +210,7 @@ def notes(md):
 NOTICE = ("YeetShot is an unofficial fan project, not affiliated with or endorsed by Nintendo or Microsoft. "
           "The Legend of Zelda and Ocarina of Time are trademarks of Nintendo. Xbox is a trademark of Microsoft.")
 KOFI = "https://ko-fi.com/yeetbot159"
+DISCORD = "https://discord.gg/magicbean"
 HEART = "M12 20.500C5 15.500 2.500 12 2.500 8.500a4.800 4.800 0 0 1 9.500-1.500 4.800 4.800 0 0 1 9.500 1.500c0 3.500-2.500 7-9.500 12z"
 ONE_LINE = "Ocarina of Time on Xbox Series X|S in Developer Mode, built on your console from your own copy of the game."
 META = "Experimental, unofficial port of Ocarina of Time to Xbox Series X|S in Developer Mode. Built on the console from your own copy. No game files included."
@@ -329,7 +330,7 @@ document.documentElement.dataset.theme = (() => {{ try {{ return localStorage.ge
 <p>{NOTICE}</p>
 <p>Based on <a href="https://git.magicbean.dev/MagicBeanDev/Longshot">Longshot</a> by the Magic Bean team, itself a fork of <a href="https://github.com/NotRexed/Hookshot">Hookshot</a> by NotRexed. Free software under the GPL-3.0-or-later; one part is noncommercial.</p>
 <p class="copy">© 2026 Yeetbot159, for YeetShot's own work and this website. Longshot and Hookshot belong to their authors.</p>
-<p><a href="{docs.URL}/">Wiki</a> · <a href="{base}how-it-works/">How it works</a> · <a href="{REPO}">GitHub</a> · <a href="{gitsite.URL}/">Source backup</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
+<p><a href="{docs.URL}/">Wiki</a> · <a href="{base}how-it-works/">How it works</a> · <a href="{REPO}">GitHub</a> · <a href="{gitsite.URL}/">Source backup</a> · <a href="{base}launcher/">Launcher</a> · <a href="{base}releases/">Downloads</a> · <a href="{base}stable/">Stable</a> · <a href="{base}nightly/">Nightly</a> · <a href="{base}credits/">Credits and licence</a> · <a href="{base}history/">Version history</a> · <a href="{base}stats/">Stats</a> · <a href="{base}range/">Target practice</a> · <a href="{DISCORD}">Discord: #dev-dx12</a> · <a href="{KOFI}">Support on Ko-fi</a></p>
 </footer>
 <script src="{base}assets/site.js?v={ver('site.js')}"></script>
 </body>
@@ -383,6 +384,12 @@ SUPPORT = f"""<section class="call kofi">
 <div><h2>Support YeetShot</h2>
 <p>YeetShot is free. If you like the work, you can leave Yeetbot159 a tip. It buys no extra downloads or features.</p></div>
 <a class="btn big" href="{KOFI}">Support on Ko-fi</a>
+</section>"""
+TALK = f"""<section class="call kofi talk">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H11l-5 4.500V16H3z"/></svg>
+<div><h2>Talk about YeetShot</h2>
+<p>The project is talked about in the channel <strong>#dev-dx12</strong> of the Magic Bean Discord, the server of the team behind Longshot. Join it, open that channel, and follow the server's rules. Share no game files there.</p></div>
+<a class="btn big" href="{DISCORD}">Join the Discord</a>
 </section>"""
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
@@ -450,6 +457,7 @@ home = f"""
 <p class="actions"><a class="btn" href="nightly/">Try the nightly build</a> <a class="btn alt" href="{REPO}/issues">Report a problem</a> <a href="{REPO}">Contribute on GitHub</a></p>
 </section>
 
+{TALK}
 {SUPPORT}
 """
 page("index.html", "YeetShot: Ocarina of Time on Xbox Series X|S (Developer Mode)", home, 0)
@@ -574,6 +582,7 @@ helpb = f"""
 <ul><li><code>launcher.log</code></li><li><code>longshot_log.txt</code> and <code>longshot_log_previous.txt</code></li><li><code>build.log</code>, for a build problem</li></ul>
 <p>They hold no game files. They do name folders on your drive, so look through them first. <strong>Never attach game files or the built game.</strong></p>
 <p><a class="btn" href="{REPO}/issues">Report a problem</a></p>
+{TALK}
 <script>
 (function(){{var box=document.getElementById('searchbox'),s=document.getElementById('s'),q=[].slice.call(document.querySelectorAll('.q'));box.hidden=false;
 s.addEventListener('input',function(){{var t=s.value.trim().toLowerCase(),n=0;q.forEach(function(e){{var m=e.textContent.toLowerCase().indexOf(t)>-1;e.hidden=!m;e.open=!!t&&m;n+=m}});document.getElementById('none').hidden=n>0}})}})();
