@@ -93,10 +93,13 @@ the mesh fallback's task and mesh stages, the page table alone.
 compute programs first, then the mesh ones. <code>RX_D3D12_PREPARE=1</code> does it while the game runs. The console's launcher does it with no game
 running, by the row <strong>Precompile</strong>: <code>longshot_d3d12.dll</code>'s export <code>longshot_d3d12_prepare</code> (<code>d3d_prepare_api.h</code>), in three steps.</p>
 <ol>
-<li><strong>Shaders.</strong> Each program of the list is translated and kept on the disk, on six workers. A program the app ended in is made last and
+<li>
+<p><strong>Shaders.</strong> Each program of the list is translated and kept on the disk, on six workers. A program the app ended in is made last and
 alone at the next preparation, and left to play after two such ends (<code>d3d_prepare_journal.h</code>). When the whole list is kept,
-<code>longshot_d3d12_prepared.bin</code> says so, and the step is over at once the next time.</li>
-<li><strong>Pipelines.</strong> The driver's pipelines are made on as many workers as in the game: first those earlier runs took long over, then the
+<code>longshot_d3d12_prepared.bin</code> says so, and the step is over at once the next time.</p>
+</li>
+<li>
+<p><strong>Pipelines.</strong> The driver's pipelines are made on as many workers as in the game: first those earlier runs took long over, then the
 slowest in the players' logs. Then every other compute program's, on six workers, as those are small (a Series X made them three at a time in 13
 minutes, at every start). The pipeline store is tried first (section 3.7). With it, each one goes to the disk
 and out of memory, and the mesh programs' come last; the next Precompile makes only what is missing. What was being made as the app
@@ -104,8 +107,10 @@ ended or the device went is made last and alone, and after two such ends left to
 driver keeps none between runs: the mesh programs' others are left to play, it stops when memory is short or when they hold 500 MB (what the
 driver takes only while it makes one does not count, so the slowest are waited for up to four minutes), and the game has to start in the same
 process: <code>mkwvk_init</code> takes the device that is there. So Play, pressed in a run of the app without Precompile, says so once where the
-trial's file does not say that the store is on (<code>pipelines_kept</code>, <code>xbox/app/prepare_progress.h</code>).</li>
-<li><strong>The draws' pipelines</strong> (<code>d3d_drawlist.cpp</code>, <code>RX_D3D12_DRAWS_AHEAD</code>). Play notes each one a draw asks for in
+trial's file does not say that the store is on (<code>pipelines_kept</code>, <code>xbox/app/prepare_progress.h</code>).</p>
+</li>
+<li>
+<p><strong>The draws' pipelines</strong> (<code>d3d_drawlist.cpp</code>, <code>RX_D3D12_DRAWS_AHEAD</code>). Play notes each one a draw asks for in
 <code>longshot_d3d12_draws.bin</code>, by its program and its state, so that those can be made again when an update has changed the shaders. Where the disk keeps
 no pipelines, the noted ones are held in memory for the game, up to 250 MB of them, with the compute stages of the mesh programs they use, and nothing is guessed:
 what a console never drew it makes in play, once. When memory is short in play, those not asked for yet go first. Where the disk keeps them, after them come the
@@ -114,7 +119,15 @@ which Vulkan sets beside the pipeline. <code>d3d_drawstates.h</code> takes them 
 fragment or vertex shader into the same targets. It first tries the guess on the noted draws themselves. With fewer than 40 of them, or when the
 guess gives fewer than a quarter, it makes none. A wrong guess costs its time only: the game takes a pipeline by all of its state. The guesses
 take <code>RX_D3D12_DRAWS_AHEAD</code> minutes at most and leave the last quarter of the store to play; the next Precompile goes on from there
-(<code>longshot_d3d12_draws_made.bin</code>).</li>
+(<code>longshot_d3d12_draws_made.bin</code>).</p>
+<p><strong>Shared by players.</strong> After the noted ones, and before any guess, come those other consoles noted. The launcher writes what this console noted and
+the package has not into <code>pipelines_to_share.txt</code> beside <code>launcher.log</code> (at its start, and by the row <strong>Share pipelines</strong>; <code>share_pipelines.h</code>). Players attach that
+file to a comment of <a href="https://github.com/Yeetbot159/Yeetshot/issues/60">issue 60</a>. The package's build takes the files in (<code>scripts/d3d12_pipelines.py gather</code>), refuses any with a number
+Direct3D does not know, and puts them with those in <code>assets/pipeline_states/d3d12</code> into <code>longshot_d3d12_pipelines.txt</code> beside the renderer, what most
+players sent first. They are made on a console whose disk keeps no pipelines too, within the same 250 MB, for <code>RX_D3D12_DRAWS_AHEAD</code> minutes at most. A
+program's key is the same in every build and on every console; one this console's cache has not is passed over. The file is written as
+<code>d3d_drawshare.h</code> says, with 16 bits of the shaders' hash to tell a program's variants apart.</p>
+</li>
 </ol>
 <h2 id="4-draws">4. Draws</h2>
 <p><code>d3d_draw.cpp</code> takes each draw and dispatch: its targets, its program and pipeline, its tables of views, its geometry. A
