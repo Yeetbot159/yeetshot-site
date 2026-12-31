@@ -366,3 +366,10 @@ nav a.wiki:not(.btn):hover{background:var(--link);color:var(--page)}
 .gits pre{margin:.7rem 0;white-space:pre-wrap;overflow-wrap:anywhere}ul.log{list-style:none;padding:0;max-width:none}ul.log li{padding:.45rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #copy{font:inherit;font-weight:700}
 .gits+*~.cards pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em}
+
+/* photos of the game on a console */
+.shots .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.shots figure{margin:0}
+.shots figure:first-child{grid-column:1/-1;max-width:46rem;width:100%;justify-self:center}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#000}
+.shots figcaption{margin-top:.4rem;font-size:.92rem;opacity:.85}
