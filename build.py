@@ -117,7 +117,8 @@ OPEN = [j for j in D["journey"] if j["state"] in ("Open problem", "Reached once"
 _places = [("the " if j["step"].startswith(("Great", "Lost")) else "") + j["step"] for j in OPEN]
 PLACES = " and ".join([", ".join(_places[:-1])] * (len(_places) > 1) + _places[-1:])
 IN_GAME = any(j["step"] == "Kokiri Forest" and j["state"].startswith("Works") for j in D["journey"])
-WARNING = f"It can still crash around {PLACES}." if OPEN else "This is not a finished port."
+DEKU = any(j["step"] == "Great Deku Tree" and j["state"].startswith("Works") for j in D["journey"])
+WARNING = f"It can still crash, above all when the memory is full{' and in ' + PLACES if DEKU else ' and around ' + PLACES}." if OPEN else "This is not a finished port."
 V = D["xbox_stable"]
 _n = re.search(r"\d+(?:\.\d+){2,3}", (NIGHTLY or {}).get("name") or "")
 NV = _n.group() if _n else ""
@@ -183,6 +184,7 @@ def notes(md):
         para, items = [], []
 
     for line in md.replace("\r", "").split("\n"):
+        line = re.sub(r"^>\s?", "", line)  # a quoted block reads as plain text
         head, item = re.match(r"(#+)\s+(.*)", line), re.match(r"(\s*)(?:[-*]|\d+\.)\s+(.*)", line)
         if head:
             flush()
@@ -394,9 +396,9 @@ TALK = f"""<section class="call kofi talk">
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
     ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
-NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>We are in the game</h2>
-<p>Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S.</p>
-<p>{f"Not there yet: the game still crashes around {PLACES}." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
+NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>{"Inside the Great Deku Tree" if DEKU else "We are in the game"}</h2>
+<p>{"Players have been inside the Great Deku Tree on a real Series X and a real Series S, and one has finished it." if DEKU else "Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S."}</p>
+<p>{f"Not there yet: the game still crashes {'in' if DEKU else 'around'} {PLACES}, and it can close when the memory is full." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
 home = f"""
 <section class="hero">
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -547,7 +549,7 @@ problems = [
     ("The build has not moved for hours", "You probably left the app, and the console paused it. Keep it on the screen, and press Build again if it closed."),
     ("The build failed", "Press Build again: what is compiled is kept. If it fails at the same place, report it with <code>build.log</code>."),
     ("Sound but no picture", "On a first start, wait a few minutes. If it stays, leave it running for another minute before you close it, so the log says how far it got."),
-    ("The game crashes in the Lost Woods, or on the way to the Great Deku Tree", "Known, and being worked on. Save before you go there. Use the optimised files and the default Graphics tab, and try the newest <a href='../nightly/'>nightly</a>. If it still stops, send the logs and the crash report."),
+    ("The game crashes in the Lost Woods, or while the Great Deku Tree loads", "Known, and being worked on. Save before you go there, and press Precompile each time you open YeetShot. Use the optimised files and the default Graphics tab, and try the newest <a href='../nightly/'>nightly</a>. If it still stops, send the logs and the crash report."),
     ("The game slows down to almost nothing", "Mostly a sign that the memory is full. The newest version handles that better, so update first. Precompile before you play, and use the optimised files."),
     ("The picture goes black or stands still, and the sound goes on", "Wait about 90 seconds before you close the app, so the log can say what it waited for. Then start it again and load the same place, up to four times: each start leaves out what the graphics driver stopped in. Then send the logs."),
     ('"Graphics device lost"', "The console's graphics driver stopped. Close the app and start it again. The next start can leave out what it stopped in, so something may be missing from the picture. Please send the logs."),

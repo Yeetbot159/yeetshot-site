@@ -5,7 +5,7 @@ README's own words, and the two places after it where the game crashes. Once the
 SINCE = "30 December 2026"
 ROW = "| Kokiri Forest and everything after it | **Open.** "
 I = "https://github.com/Yeetbot159/Yeetshot/issues/"
-AFTER = f"""| Great Deku Tree | **Open.** The game crashes on the way there, and nobody has got inside on a console yet ([31]({I}31)) |
+AFTER = f"""| Great Deku Tree | **Works, roughly.** Players have been inside on both consoles ([41]({I}41), [42]({I}42)) |
 | Lost Woods | **Open.** The game crashes when you go in. Full memory is the main suspect, not proven ([37]({I}37)) |"""
 
 
