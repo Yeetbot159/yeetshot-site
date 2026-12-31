@@ -116,6 +116,9 @@ it (<code>RX_D3D12_CBUF_DEDUP</code>). Geometry is read where the game put it, u
 <p>The game's memory pools are opened in place, so that the GPU reads the same bytes as the CPU (<code>d3d_memory.cpp</code>). Where a
 driver cannot, the pools are copies in video memory, kept in step by the pages the CPU wrote
 (<code>RX_D3D12_COPY_POOLS</code>). Storage a shader writes often is worked on in video memory, in its home, and goes back later.</p>
+<p>The copies hold some 550 MB twice on an Xbox. With <code>RX_D3D12_SHARE_TRIAL=1</code> (the console package) the launcher's Precompile tries once a driver whether
+it opens a file mapping instead, and whether the GPU and the CPU then see each other's words. The log's <code>shared memory:</code> lines say so; nothing uses the
+answer yet (<code>d3d_share_trial.cpp</code>, <code>longshot_d3d12_share_trial.bin</code>).</p>
 <h3 id="51-the-way-back">5.1 The way back</h3>
 <p>What the GPU wrote in a home goes back to the game's memory at the end of a list, only the bytes that changed
 (<code>shaders/back_diff.comp</code>). <code>RX_D3D12_WHOLE_BACK=1</code> sends it all.</p>

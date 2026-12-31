@@ -260,7 +260,7 @@ game's log says which: <code>longshot_log.txt</code> beside <code>launcher.log</
 </tr>
 <tr>
 <td data-label="Where the console gives only"><code>OpenExistingHeapFromAddress1</code> returns <code>0x80070057</code></td>
-<td data-label="The renderer">The game's pools get copies for the GPU, kept in step both ways (<code>d3d_copy_pools.h</code>). A page the game never touched, or freed, has no memory on its side. Tried once at the start; <code>RX_D3D12_COPY_POOLS=1</code> always, <code>0</code> never</td>
+<td data-label="The renderer">The game's pools get copies for the GPU, kept in step both ways (<code>d3d_copy_pools.h</code>). A page the game never touched, or freed, has no memory on its side. Tried once at the start; <code>RX_D3D12_COPY_POOLS=1</code> always, <code>0</code> never. Whether a file mapping opens instead, Precompile tries once and logs (<code>d3d_share_trial.cpp</code>)</td>
 </tr>
 <tr>
 <td data-label="Where the console gives only">Signed shaders</td>
