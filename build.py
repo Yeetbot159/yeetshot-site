@@ -368,7 +368,33 @@ certificate and the app from the <strong>same</strong> release.</p>"""
 
 
 
-def trail():
+# the owner's photos of their TV, cut down to the picture: (file, width, height, what it shows)
+PHOTOS = [("hyrule-view", 479, 269, "Looking out over Hyrule Field"),
+          ("hyrule-field", 479, 269, "Hyrule Field, towards the mountains"),
+          ("kokiri", 1280, 720, "Kokiri Forest. The green squares and glowing shapes are bugs"),
+          ("deku-green", 479, 269, "Inside the Great Deku Tree"),
+          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree"),
+          ("deku-hall", 1280, 720, "A blue-lit room, with the fairy near by"),
+          ("deku-pit", 1280, 720, "Mist over water. The black silhouette is a bug")]
+AT = {"Kokiri Forest": ["kokiri"], "Great Deku Tree": ["deku-green", "deku-torch"], "Hyrule Field": ["hyrule-view", "hyrule-field"]}
+
+def shot(base, name, w, h, text, note=True):
+    src = f"{base}assets/photos/{name}.jpg"
+    link = f'<a href="{src}"><img src="{src}" alt="{html.escape(text)}" width="{w}" height="{h}" loading="lazy"></a>'
+    return f'<figure>{link}<figcaption>{html.escape(text)}</figcaption></figure>' if note else link
+
+def pics(base, step):
+    """The photos from one stop of the map (inline, as they sit in its paragraph)."""
+    row = "".join(shot(base, *p, note=False) for name in AT.get(step, []) for p in PHOTOS if p[0] == name)
+    return f"<span class='pics'>{row}</span>" if row and base is not None else ""
+
+def gallery(base):
+    return ('<section class="shots" id="photos"><h2>On a real Xbox Series S</h2><p>Photos of a TV, with the game running on the console. '
+            'It is still early: wrong colours, missing textures and crashes are being worked on.</p><div class="grid">'
+            + "".join(shot(base, *p) for p in PHOTOS) + '</div></section>')
+
+
+def trail(base=None):
     """The way through the game as a map: a list on a phone, a winding path where there is room."""
     j = D["journey"]
     n, now = len(j), next((i for i, x in enumerate(j) if not x["state"].startswith("Works")), len(j) - 1)
@@ -376,9 +402,9 @@ def trail():
     way = lambda pts: f"M{pts[0][0]} {pts[0][1]}" + "".join(f"C{(a[0] + b[0]) // 2} {a[1]} {(a[0] + b[0]) // 2} {b[1]} {b[0]} {b[1]}" for a, b in zip(pts, pts[1:]))
     trees = "".join(f"<path d='M{x} {y}l{w} {h}h-{2 * w}z'/>" for x, y, w, h in [((i * 137 + 40) % 1000, 8 + (i * 71) % 190, 9 + i % 4 * 3, 34 + i % 3 * 12) for i in range(26)])
     stops = "".join(f"<li class='{mark(x['state'])}{' now' if i == now else ''}' style='--x:{at[i][0] / 10}%;--y:{at[i][1] / 16}rem'><button type='button' aria-pressed='{str(i == now).lower()}'>"
-                    f"<span>{x['step']}</span><b>{x['state']}</b></button><div hidden>{inline(x.get('detail', ''))}</div></li>" for i, x in enumerate(j))
+                    f"<span>{x['step']}</span><b>{x['state']}</b></button><div hidden>{inline(x.get('detail', ''))}{pics(base, x['step'])}</div></li>" for i, x in enumerate(j))
     svg = f"<svg viewBox='0 0 1000 260' preserveAspectRatio='none' aria-hidden='true'><g class='trees'>{trees}</g><path class='rest' d='{way(at[now:]) if now < n - 1 else ''}'/><path class='done' pathLength='1' d='{way(at[:now + 1])}'/></svg>"
-    return f"<div class='trail'>{svg}<ol class='journey'>{stops}</ol><div class='mist' aria-hidden='true'></div></div><div class='stop' aria-live='polite'><h3>{j[now]['step']}</h3><p>{inline(j[now].get('detail', ''))}</p></div>"
+    return f"<div class='trail'>{svg}<ol class='journey'>{stops}</ol><div class='mist' aria-hidden='true'></div></div><div class='stop' aria-live='polite'><h3>{j[now]['step']}</h3><p>{inline(j[now].get('detail', ''))}{pics(base, j[now]['step'])}</p></div>"
 
 
 JOURNEY = trail()
@@ -397,22 +423,6 @@ TALK = f"""<section class="call kofi talk">
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
     ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
-# the owner's photos of their TV, cut down to the picture: (file, width, height, what it shows)
-PHOTOS = [("hyrule-view", 479, 269, "Looking out over Hyrule Field"),
-          ("hyrule-field", 479, 269, "Hyrule Field, towards the mountains"),
-          ("kokiri", 1280, 720, "Kokiri Forest. The green squares and glowing shapes are bugs"),
-          ("deku-green", 479, 269, "Inside the Great Deku Tree"),
-          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree"),
-          ("deku-hall", 1280, 720, "A blue-lit room, with the fairy near by"),
-          ("deku-pit", 1280, 720, "Mist over water. The black silhouette is a bug")]
-def shot(name, w, h, text):
-    src = f"assets/photos/{name}.jpg"
-    return (f'<figure><a href="{src}"><img src="{src}" alt="{html.escape(text)}" width="{w}" height="{h}" loading="lazy"></a>'
-            f'<figcaption>{html.escape(text)}</figcaption></figure>')
-GALLERY = ('<section class="shots" id="photos"><h2>On a real Xbox Series S</h2><p>Photos of a TV, with the game running on the console. '
-           'It is still early: wrong colours, missing textures and crashes are being worked on.</p><div class="grid">'
-           + "".join(shot(*p) for p in PHOTOS) + '</div></section>')
-
 NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>{"Out in Hyrule Field" if HYRULE else "Inside the Great Deku Tree" if DEKU else "We are in the game"}</h2>
 <p>{"A player has made it out of the forest to Hyrule Field on a real Series S. How well it runs there is not reported yet. " if HYRULE else ""}{"Players have been inside the Great Deku Tree on a real Series X and a real Series S, and one has finished it." if DEKU else "Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S."}</p>
 <p>{f"Not there yet: the game still crashes {'in' if DEKU else 'around'} {PLACES}, and it can close when the memory is full." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
@@ -426,16 +436,19 @@ home = f"""
 <p class="actions"><a class="btn big" href="{NDL if PICK_NIGHTLY else DL}">{"Download the nightly" if PICK_NIGHTLY else "Download for Xbox"}</a> <a class="btn alt big" href="install/">Read the install guide</a></p>
 <p class="notice"><strong>Test build.</strong> {WARNING} <a href="status/">See what works</a></p>
 </div>
+<div class="hero-art">
 <div class="shot" aria-hidden="true"><div class="float">
 <svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg>
 <img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
 </div></div>
+<a class="peek" href="#photos"><img src="assets/photos/hyrule-view.jpg" alt="Photo of a TV: looking out over Hyrule Field on an Xbox Series S" width="479" height="269"><span>Hyrule Field on a real Series S. See the photos</span></a>
+</div>
 </section>
 
 {NEWSBOX}
-{GALLERY}
+{gallery('')}
 <h2>How far it gets today</h2>
-{JOURNEY}
+{trail('')}
 <p>Press a stop to read about it. <a href="status/">Read the full status</a></p>
 
 <h2>How it goes</h2>
@@ -549,9 +562,10 @@ status = f"""
 <h1>Where it stands</h1>
 <p class="notice">This is a test build, not a finished port.</p>
 <p>This page follows "Where it stands" in <a href="{REPO}#where-it-stands">the project's README</a>, last changed <time datetime="{D['last_checked']}">{D['last_checked']}</time>{f", with players' newest reports up to {news.SINCE}" if NEWS else ""}.</p>
-{JOURNEY}
+{trail('../')}
 <h2>In detail</h2>
 {status_table()}
+{gallery('../')}
 <p>Frame rates in a menu or a movie say nothing about the rest of the game.</p>
 {f"<h2>Open problems</h2><ul>" + "".join(f"<li><strong>{x['step']}:</strong> {inline(x['detail'])}</li>" for x in OPEN) + "</ul><p>Got further, or stopped somewhere else? <a href='../help/'>Tell us</a>, with the logs.</p>" if OPEN else ""}
 <h2>Known limits</h2>
