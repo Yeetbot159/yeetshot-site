@@ -192,6 +192,10 @@ faces, made again only when the texture was written since. With no memory for th
 gives is undefined; AMD's chips compress the target meanwhile. With <code>RX_D3D12_FEEDBACK_COPY=&lt;n&gt;</code> (32 in the console package, 0 elsewhere)
 such a draw samples a copy of the target made just before it, <code>n</code> times a present and target; the draws after them sample the last one
 (<code>d3d_feed_copy.h</code>). With no memory for a copy it samples the target itself, as before.</p>
+<h3 id="813-a-depth-texture-with-no-picture">8.13 A depth texture with no picture</h3>
+<p>A shadow map's render target may be missing when it is sampled: refused as memory ran out, let go, or never drawn into as its pass was
+left out. Nothing bound reads 0, the nearest depth, which puts all of the light in the shade. It reads as the farthest depth, what the
+game clears its depth targets to, as if the pass had drawn nothing. <code>RX_D3D12_DEPTH_FAR=0</code> has the reads of 0 back.</p>
 <h2 id="9-upscaling">9. Upscaling</h2>
 <p><code>d3d_temporal.cpp</code> gives an upscaler the scene's colour, depth and camera motion, and draws the game's upscale with one of two:</p>
 <ul>
