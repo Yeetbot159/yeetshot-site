@@ -373,26 +373,17 @@ PHOTOS = [("hyrule-view", 479, 269, "Looking out over Hyrule Field"),
           ("hyrule-field", 479, 269, "Hyrule Field, towards the mountains"),
           ("kokiri", 1280, 720, "Kokiri Forest. The green squares and glowing shapes are bugs"),
           ("deku-green", 479, 269, "Inside the Great Deku Tree"),
-          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree"),
-          ("deku-hall", 1280, 720, "A blue-lit room, with the fairy near by"),
-          ("deku-pit", 1280, 720, "Mist over water. The black silhouette is a bug")]
+          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree")]
 AT = {"Kokiri Forest": ["kokiri"], "Great Deku Tree": ["deku-green", "deku-torch"], "Hyrule Field": ["hyrule-view", "hyrule-field"]}
 
-def shot(base, name, w, h, text, note=True):
+def shot(base, name, w, h, text):
     src = f"{base}assets/photos/{name}.jpg"
-    link = f'<a href="{src}"><img src="{src}" alt="{html.escape(text)}" width="{w}" height="{h}" loading="lazy"></a>'
-    return f'<figure>{link}<figcaption>{html.escape(text)}</figcaption></figure>' if note else link
+    return f'<a href="{src}"><img src="{src}" alt="{html.escape(text)}" width="{w}" height="{h}" loading="lazy"></a>'
 
 def pics(base, step):
     """The photos from one stop of the map (inline, as they sit in its paragraph)."""
-    row = "".join(shot(base, *p, note=False) for name in AT.get(step, []) for p in PHOTOS if p[0] == name)
+    row = "".join(shot(base, *p) for name in AT.get(step, []) for p in PHOTOS if p[0] == name)
     return f"<span class='pics'>{row}</span>" if row and base is not None else ""
-
-def gallery(base):
-    return ('<section class="shots" id="photos"><h2>On a real Xbox Series S</h2><p>Photos of a TV, with the game running on the console. '
-            'It is still early: wrong colours, missing textures and crashes are being worked on.</p><div class="grid">'
-            + "".join(shot(base, *p) for p in PHOTOS) + '</div></section>')
-
 
 def trail(base=None):
     """The way through the game as a map: a list on a phone, a winding path where there is room."""
@@ -441,12 +432,11 @@ home = f"""
 <svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg>
 <img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
 </div></div>
-<a class="peek" href="#photos"><img src="assets/photos/hyrule-view.jpg" alt="Photo of a TV: looking out over Hyrule Field on an Xbox Series S" width="479" height="269"><span>Hyrule Field on a real Series S. See the photos</span></a>
+<a class="peek" href="status/"><img src="assets/photos/hyrule-view.jpg" alt="Photo of a TV: looking out over Hyrule Field on an Xbox Series S" width="479" height="269"><span>Hyrule Field on a real Series S. See how far it gets</span></a>
 </div>
 </section>
 
 {NEWSBOX}
-{gallery('')}
 <h2>How far it gets today</h2>
 {trail('')}
 <p>Press a stop to read about it. <a href="status/">Read the full status</a></p>
@@ -565,7 +555,6 @@ status = f"""
 {trail('../')}
 <h2>In detail</h2>
 {status_table()}
-{gallery('../')}
 <p>Frame rates in a menu or a movie say nothing about the rest of the game.</p>
 {f"<h2>Open problems</h2><ul>" + "".join(f"<li><strong>{x['step']}:</strong> {inline(x['detail'])}</li>" for x in OPEN) + "</ul><p>Got further, or stopped somewhere else? <a href='../help/'>Tell us</a>, with the logs.</p>" if OPEN else ""}
 <h2>Known limits</h2>
