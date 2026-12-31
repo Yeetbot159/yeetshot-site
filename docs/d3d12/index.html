@@ -61,7 +61,11 @@ memory limit one pipeline is made at a time, and small ones (32 KB of DXIL at mo
 lane, do not hold the others back. Beside nothing but stuck ones one small one at a time goes on, down to the last 160 MB.
 With less than 150 MB left (300 beside one that has been in the driver's compiler for over a minute, which no other rule counts) no large pipeline
 begins at all, and no wait is for one: what draws with it is left out until there is room (<code>pressure_holds</code>; <code>RX_D3D12_LARGE_HOLD=0</code>: one always
-begins). In a Series X's log two of them took the last 180 MB in 8 s (issue 46).</p>
+begins). In a Series X's log two of them took the last 180 MB in 8 s (issue 46).
+Once some have waited 3 s (<code>pressure_starved</code>), room is made for them: all but 192 MB of the sampled textures go, those the last frames used
+excepted, and the slow pipelines made ahead that nothing drew with. After 20 s one begins if 200 MB still fit under what the console itself allows
+(96 MB past the limit); beside one that never ends, with 150 MB left instead of 300. Without that end, a place that fills the memory by
+itself never shows what they draw.</p>
 <p>While the replay waits for a translation or a pipeline it reads the op stream on (<code>d3d_replay.cpp</code> <code>translate_ahead</code>) and starts what the later
 draws and dispatches ask for: their programs' translations, and with <code>RX_D3D12_PIPES_AHEAD=1</code> (the console's) the pipelines of
 those already translated, by the same keys as the draws themselves. The workers then make them side by side.</p>
