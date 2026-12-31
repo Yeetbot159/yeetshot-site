@@ -373,7 +373,9 @@ PHOTOS = [("hyrule-view", 479, 269, "Looking out over Hyrule Field"),
           ("hyrule-field", 479, 269, "Hyrule Field, towards the mountains"),
           ("kokiri", 1280, 720, "Kokiri Forest. The green squares and glowing shapes are bugs"),
           ("deku-green", 479, 269, "Inside the Great Deku Tree"),
-          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree")]
+          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree"),
+          ("deku-hall", 1280, 720, "A blue-lit room, with the fairy near by"),
+          ("deku-pit", 1280, 720, "Mist over water. The black silhouette is a bug")]
 AT = {"Kokiri Forest": ["kokiri"], "Great Deku Tree": ["deku-green", "deku-torch"], "Hyrule Field": ["hyrule-view", "hyrule-field"]}
 
 def shot(base, name, w, h, text):
@@ -432,7 +434,7 @@ home = f"""
 <svg class="chain" viewBox="0 0 619 619"><path d="M128 492L-900 1520"/><path d="M128 492L-900 1520"/></svg>
 <img src="assets/logo.webp" alt="" width="619" height="619" fetchpriority="high">
 </div></div>
-<a class="peek" href="status/"><img src="assets/photos/hyrule-view.jpg" alt="Photo of a TV: looking out over Hyrule Field on an Xbox Series S" width="479" height="269"><span>Hyrule Field on a real Series S. See how far it gets</span></a>
+<a class="peek" href="photos/"><img src="assets/photos/hyrule-view.jpg" alt="Photo of a TV: looking out over Hyrule Field on an Xbox Series S" width="479" height="269"><span>Hyrule Field on a real Series S. See the photos</span></a>
 </div>
 </section>
 
@@ -711,6 +713,10 @@ YeetShot: Copyright (C) 2026 the YeetShot contributors</pre>
 """
 page("credits/index.html", "YeetShot credits and licence", cred, 1, "The people and projects behind it.")
 
+page("photos/index.html", "Photos of YeetShot on an Xbox Series S", '<h1>Photos</h1><p>Photos of a TV, with the game running on a real Xbox Series S. '
+     'It is still early: wrong colours, missing textures and crashes are being worked on.</p><div class="shots">'
+     + "".join(f"<figure>{shot('../', *p)}<figcaption>{html.escape(p[3])}</figcaption></figure>" for p in PHOTOS)
+     + "</div><p><a href='../status/'>See how far it gets</a></p>", 1, "The game, running on a real console.")
 page("404.html", "Page not found: YeetShot", "<h1>Page not found</h1><p>The hook missed. Try the <a href='install/'>install guide</a> or <a href='help/'>help</a>, or practise your aim: <a href='range/'>target practice</a>.</p>", 0)
 
 page("range/index.html", "Target practice - YeetShot", f"""
@@ -783,7 +789,7 @@ shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True)
 (OUT / "assets/search.json").write_text(SEARCH)
 robots = "User-agent: *\nAllow: /\n"
 if D.get("site_url"):
-    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/", "history/", "stats/", "range/"])
+    urls = "".join(f"<url><loc>{D['site_url']}/{p}</loc></url>" for p in ["", "install/", "status/", "help/", "launcher/", "how-it-works/", "releases/", "stable/", "nightly/", "credits/", "history/", "stats/", "range/", "photos/"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     robots += f"Sitemap: {D['site_url']}/sitemap.xml\n"
 (OUT / "robots.txt").write_text(robots)
