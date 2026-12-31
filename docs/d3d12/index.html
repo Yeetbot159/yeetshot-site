@@ -58,7 +58,10 @@ still 539 and 689 times, up to 8 s each. What is drawn once into a new target, a
 Of the pipelines queued that no thread waits for, the one the most draws were left out for goes first, if one was in the last two seconds of
 such draws (<code>job_asked</code>, <code>job_wanted_most</code>), a small one's counted eight times, as it takes about an eighth of the time: the oldest are often those of a place the player has left. Near the
 memory limit one pipeline is made at a time, and small ones (32 KB of DXIL at most) beside it while there is room; one stuck in the driver for <code>RX_D3D12_STUCK_S</code> seconds, and one on the idle
-lane, do not hold the others back. Beside nothing but stuck ones one small one at a time goes on, down to the last 160 MB.</p>
+lane, do not hold the others back. Beside nothing but stuck ones one small one at a time goes on, down to the last 160 MB.
+With less than 150 MB left (300 beside one that has been in the driver's compiler for over a minute, which no other rule counts) no large pipeline
+begins at all, and no wait is for one: what draws with it is left out until there is room (<code>pressure_holds</code>; <code>RX_D3D12_LARGE_HOLD=0</code>: one always
+begins). In a Series X's log two of them took the last 180 MB in 8 s (issue 46).</p>
 <p>While the replay waits for a translation or a pipeline it reads the op stream on (<code>d3d_replay.cpp</code> <code>translate_ahead</code>) and starts what the later
 draws and dispatches ask for: their programs' translations, and with <code>RX_D3D12_PIPES_AHEAD=1</code> (the console's) the pipelines of
 those already translated, by the same keys as the draws themselves. The workers then make them side by side.</p>
