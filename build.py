@@ -397,6 +397,22 @@ TALK = f"""<section class="call kofi talk">
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
     ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
+# the owner's photos of their TV, cut down to the picture: (file, width, height, what it shows)
+PHOTOS = [("hyrule-view", 479, 269, "Looking out over Hyrule Field"),
+          ("hyrule-field", 479, 269, "Hyrule Field, towards the mountains"),
+          ("kokiri", 1280, 720, "Kokiri Forest. The green squares and glowing shapes are bugs"),
+          ("deku-green", 479, 269, "Inside the Great Deku Tree"),
+          ("deku-torch", 473, 266, "Carrying a lit stick in the Great Deku Tree"),
+          ("deku-hall", 1280, 720, "A blue-lit room, with the fairy near by"),
+          ("deku-pit", 1280, 720, "Mist over water. The black silhouette is a bug")]
+def shot(name, w, h, text):
+    src = f"assets/photos/{name}.jpg"
+    return (f'<figure><a href="{src}"><img src="{src}" alt="{html.escape(text)}" width="{w}" height="{h}" loading="lazy"></a>'
+            f'<figcaption>{html.escape(text)}</figcaption></figure>')
+GALLERY = ('<section class="shots" id="photos"><h2>On a real Xbox Series S</h2><p>Photos of a TV, with the game running on the console. '
+           'It is still early: wrong colours, missing textures and crashes are being worked on.</p><div class="grid">'
+           + "".join(shot(*p) for p in PHOTOS) + '</div></section>')
+
 NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>{"Out in Hyrule Field" if HYRULE else "Inside the Great Deku Tree" if DEKU else "We are in the game"}</h2>
 <p>{"A player has made it out of the forest to Hyrule Field on a real Series S. How well it runs there is not reported yet. " if HYRULE else ""}{"Players have been inside the Great Deku Tree on a real Series X and a real Series S, and one has finished it." if DEKU else "Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S."}</p>
 <p>{f"Not there yet: the game still crashes {'in' if DEKU else 'around'} {PLACES}, and it can close when the memory is full." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
@@ -417,6 +433,7 @@ home = f"""
 </section>
 
 {NEWSBOX}
+{GALLERY}
 <h2>How far it gets today</h2>
 {JOURNEY}
 <p>Press a stop to read about it. <a href="status/">Read the full status</a></p>
