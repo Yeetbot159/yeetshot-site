@@ -143,6 +143,14 @@ it (<code>RX_D3D12_CBUF_DEDUP</code>). Geometry is read where the game put it, u
 (<code>d3d_bank.cpp</code>).</p>
 <h3 id="43-what-a-draw-sets-again">4.3 What a draw sets again</h3>
 <p>Views are made once in a heap of the CPU's and copied into the table of each draw that wants them (<code>RX_D3D12_VIEW_CACHE</code>).</p>
+<h3 id="44-the-games-occlusion-queries">4.4 The game's occlusion queries</h3>
+<p>The game resets its samples-passed counter, draws an object's box into the depth alone and has the count written to memory; 0 means the
+object is left out. Every report is answered with 4096, &quot;in view&quot;, at once. With <code>RX_D3D12_OCC_QUERIES=1</code> (0, off, by default) each draw
+from a reset to its report gets a query (<code>d3d_occlusion.cpp</code>), and the sum goes over the 4096 once the GPU passed the submit, before the
+game hears that it is done. A run keeps its 4096 when any of its draws has no query: one left out, a mesh or indirect draw, a draw that
+writes color (counted with <code>=2</code>), one after the 256th, one with no depth target or one only just made, and any in the three
+pictures after a render target was refused for want of memory. So does a slot that the game or a newer report wrote in the meantime. The log's
+<code>occlusion queries:</code> line says how many reports were counted and how many of them were hidden.</p>
 <h2 id="5-the-games-memory">5. The game's memory</h2>
 <p>The game's memory pools are opened in place, so that the GPU reads the same bytes as the CPU (<code>d3d_memory.cpp</code>). Where a
 driver cannot, the pools are copies in video memory, kept in step by the pages the CPU wrote

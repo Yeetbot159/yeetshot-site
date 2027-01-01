@@ -269,15 +269,11 @@ what stays: the renderer's job is to give those asks the GPU's real samples-pass
 <code>RX_VK_OCC_QUERIES=0</code>: each report's run of draws gets a real occlusion query, its count is copied
 into host memory or read from the pool), so the game's occlusion culling works there. It also
 implements the copies the game makes of its own textures.</li>
-<li><strong>Direct3D 12 has no occlusion-query support at all</strong>: the only query heap it creates is a
-timestamp heap for timing (<code>d3d_device.cpp</code>, <code>D3D12_QUERY_HEAP_TYPE_TIMESTAMP</code>), and no <code>BeginQuery</code>/
-<code>EndQuery</code>/<code>ResolveQueryData</code> is issued for the game's visibility asks. Whatever the game reports as
-&quot;seen&quot; in a D3D12 run is therefore not the GPU's count: its occlusion culling cannot cull, and more
-geometry is drawn than the Vulkan path draws. <strong>This is the biggest remaining GPU-work gap between
-the two back ends.</strong> The port is not done here: it is the Vulkan machinery (~350 lines: the query
-runs per report, the copies at a recording's end, the pool reads, the queue state) brought onto
-<code>d3d12_recorder</code>/<code>d3d12_replay</code>'s command stream, and it was not implemented and verified in the
-session that wrote this page.</li>
+<li><strong>Direct3D 12 has it behind a switch, off by default</strong> (<a href="../d3d12/#44-the-games-occlusion-queries">its page</a>):
+<code>RX_D3D12_OCC_QUERIES=1</code>, the launcher's <strong>Occlusion culling (test)</strong> on the Advanced tab, gives the game the GPU's counts. It was tried with a made-up game's boxes only
+(<code>xbox/app/test/test_renderer.cpp</code>), and on a Series S by the owner, whose pictures had faults that are not explained yet. A wrong 0 is an object that
+vanishes. Without the switch every report says &quot;in view&quot;, so the game's occlusion culling cannot cull, and more
+geometry is drawn than the Vulkan path draws. What it saves was not measured.</li>
 <li><strong>Texture-to-buffer copies are left out</strong> (<code>d3d_texture.cpp</code> <code>copy_t2b</code>, <code>skipped(6, ...)</code>): counted and logged, and the
 600-present summary reports them (<code>copies: N made, M left out</code>), but nothing is copied. A feature that reads such a buffer, a
 thumbnail for one, reads stale data. The Vulkan path makes them (<code>gpu/vk/vk_xfer.cpp</code>). It needs a readback into the game's memory.</li>
