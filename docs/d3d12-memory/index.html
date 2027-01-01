@@ -281,6 +281,16 @@ but only from one 2D colour image into another. Those of a volume, of several la
 formats, and copies between formats of other families, are still left out (<code>skipped(7, ...)</code>, the reason in the log).</li>
 </ul>
 <p>The Market run of section 1, with neither kind made, counted 5,512 copies made and 265 left out. It was not counted again.</p>
+<h2 id="3b-what-the-gpu-drew-in-the-games-memory">3b. What the GPU drew, in the game's memory</h2>
+<p>On the console a texture the GPU drew is in memory once the drawing is done. The game draws each chunk of terrain's tile on the GPU and later
+moves it with a CPU copy of its memory. Here the texels are in the render target alone, and the copy of a tile was all zero.</p>
+<p>A small target with levels (1 MB at most, <code>gpu/vk/drawn_writeback.h</code>, the Vulkan back end's rule) that was drawn in one go is copied into a
+buffer two presents later, and into its memory once the GPU is past that (<code>d3d_texture.cpp</code>, <code>drawn_back_frame</code>; <code>d3d_drawn_back.h</code>).
+Nothing waits for the GPU. It goes only into memory still all zero or as its last write-back left it, whole or not at all, and never over what
+the CPU wrote since the drawing. The log: <code>small textures the GPU drew written into their memory</code>.</p>
+<p>What the game moves into the memory of such a target afterwards is the texture from then on (<code>moved_in</code>, looked at when it is sampled or copied): a
+drawn target was the texture for good before, so a tile moved into the slot of an older one showed the older one. The log: <code>the game moved ... textures into memory the GPU had drawn</code>.</p>
+<p>Both are off: <code>RX_D3D12_DRAWN_WRITE_BACK=1</code>, the launcher's <strong>Ground tiles (test)</strong> on the Advanced tab, turns them on. No console has run them.</p>
 <h2 id="4-how-the-numbers-were-taken-and-honesty-notes">4. How the numbers were taken, and honesty notes</h2>
 <ul>
 <li>Run: <code>python -I scripts/longshot_ctl.py launch &quot;C:\Users\barto\Games\Longshot\default&quot; --repo-save market-entrance --run &lt;dir&gt; --ready bridge</code> with the environment above; then
@@ -305,7 +315,7 @@ reason frame rates in the logs are not quoted here as measurements.</li>
 
 <div class="end"><p class='small'>This page follows <a href='https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/d3d12-memory-and-visibility.md'>docs/d3d12-memory-and-visibility.md</a>. See a mistake? <a href='https://github.com/Yeetbot159/Yeetshot/edit/xbox-series-5gb/docs/d3d12-memory-and-visibility.md'>Suggest a change on GitHub</a></p><nav class='turn' aria-label='Pages'><a class='prev' href='../d3d12/'><small>Before</small>The Direct3D 12 renderer</a></nav></div>
 </main>
-<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#1-the-limits-and-what-was-measured'>1. The limits, and what was measured</a></li><li><a href='#2-the-levers-that-exist'>2. The levers that exist</a></li><li><a href='#1b-the-10-gb-ramvram-target'>1b. The 10 GB RAM+VRAM target</a></li><li><a href='#3-the-games-visibility-work-and-the-two-d3d12-gaps'>3. The game's visibility work, and the two D3D12 gaps</a></li><li><a href='#4-how-the-numbers-were-taken-and-honesty-notes'>4. How the numbers were taken, and honesty notes</a></li></ul></nav>
+<nav class='onpage' aria-label='On this page'><h2>On this page</h2><ul><li><a href='#1-the-limits-and-what-was-measured'>1. The limits, and what was measured</a></li><li><a href='#2-the-levers-that-exist'>2. The levers that exist</a></li><li><a href='#1b-the-10-gb-ramvram-target'>1b. The 10 GB RAM+VRAM target</a></li><li><a href='#3-the-games-visibility-work-and-the-two-d3d12-gaps'>3. The game's visibility work, and the two D3D12 gaps</a></li><li><a href='#3b-what-the-gpu-drew-in-the-games-memory'>3b. What the GPU drew, in the game's memory</a></li><li><a href='#4-how-the-numbers-were-taken-and-honesty-notes'>4. How the numbers were taken, and honesty notes</a></li></ul></nav>
 </div>
 <div class="reel" aria-hidden="true"><i></i></div>
 <footer>
