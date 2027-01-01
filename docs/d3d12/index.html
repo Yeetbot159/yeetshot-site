@@ -191,6 +191,8 @@ A sampled 2D texture of 32 MB and more whose storage is all zero is held small t
 the next of the same shape (<code>RX_D3D12_TARGET_POOL_MB</code>). One another replaced at the same address goes after 60 presents, on the console after
 8, or 4 near its memory limit (<code>d3d_target_age.h</code>): a shadow map whose size changes with the light left one behind for each size. From 400 MB
 before that limit on, so do the targets of textures the game finalized, 180 presents unused; those it did not finalize stay until the last 150 MB.</p>
+<p>In those last 150 MB the pool keeps 32 MB, of the last 3 presents: what a picture's targets leave, the next picture's take. What is let go is taken
+off the memory in use at once (<code>MemoryCount::gone</code>), not at the next count: counted until then, a picture's targets had the next one's refused.</p>
 <h3 id="86-a-fragments-depth">8.6 A fragment's depth</h3>
 <p>On Intel's GPUs a pixel shader reads its own depth, at some pixels, one float past the one its depth test stored. It is read
 one float nearer there (<code>RX_D3D12_FRAGZ_NUDGE</code>).</p>
@@ -227,7 +229,8 @@ such a draw samples a copy of the target made just before it, <code>n</code> tim
 <h3 id="813-a-depth-texture-with-no-picture">8.13 A depth texture with no picture</h3>
 <p>A shadow map's render target may be missing when it is sampled: refused as memory ran out, let go, or never drawn into as its pass was
 left out. Nothing bound reads 0, the nearest depth, which puts all of the light in the shade. It reads as the farthest depth, what the
-game clears its depth targets to, as if the pass had drawn nothing. <code>RX_D3D12_DEPTH_FAR=0</code> has the reads of 0 back.</p>
+game clears its depth targets to, as if the pass had drawn nothing. A depth target made after it was refused begins as that too: the
+game's clear in between went nowhere, and over a 0 nothing with a depth is drawn. <code>RX_D3D12_DEPTH_FAR=0</code> has the reads of 0 back.</p>
 <h3 id="814-compressed-textures-drawn-into">8.14 Compressed textures drawn into</h3>
 <p>As an area loads the game draws the slices of two 64 x 64 x 64 BC4 noise volumes through RGBA16UI views, one texel a block. D3D12 makes
 no compressed texture a render target, and these passes drew nowhere: the volumes stayed empty, and the foliage that dithers its far
