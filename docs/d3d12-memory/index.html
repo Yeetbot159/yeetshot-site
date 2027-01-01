@@ -278,15 +278,14 @@ the two back ends.</strong> The port is not done here: it is the Vulkan machiner
 runs per report, the copies at a recording's end, the pool reads, the queue state) brought onto
 <code>d3d12_recorder</code>/<code>d3d12_replay</code>'s command stream, and it was not implemented and verified in the
 session that wrote this page.</li>
-<li><strong>Two copy kinds are silently left out</strong> (<code>d3d_texture.cpp</code>): a texture-to-buffer copy
-(<code>copy_t2b</code>, <code>skipped(6, ...)</code>), and a scaled or converting texture-to-texture copy. Both are
-counted and logged, and the 600-present summary reports them (<code>copies: N made, M left out</code>), but they
-do nothing. The game does issue them (in a Market run: 5,512 copies made, 265 left out), so a
-feature that reads one of those buffers — a scaled-down screen copy, a thumbnail — reads stale data.
-The Vulkan path does not leave them out. These are the &quot;fallbacks that silently do nothing&quot; to close
-next; the texture-to-buffer one needs a readback staging buffer into guest memory, the scaled one a
-compute or a render pass (Vulkan's <code>/vk_xfer.cpp</code> blits).</li>
+<li><strong>Texture-to-buffer copies are left out</strong> (<code>d3d_texture.cpp</code> <code>copy_t2b</code>, <code>skipped(6, ...)</code>): counted and logged, and the
+600-present summary reports them (<code>copies: N made, M left out</code>), but nothing is copied. A feature that reads such a buffer, a
+thumbnail for one, reads stale data. The Vulkan path makes them (<code>gpu/vk/vk_xfer.cpp</code>). It needs a readback into the game's memory.</li>
+<li><strong>Scaled texture copies are made since this page was first written</strong>, by a compute pass (<code>scaled_copy</code>, <code>shaders/scaled_copy.comp</code>),
+but only from one 2D colour image into another. Those of a volume, of several layers, of multisampled, depth, integer or compressed
+formats, and copies between formats of other families, are still left out (<code>skipped(7, ...)</code>, the reason in the log).</li>
 </ul>
+<p>The Market run of section 1, with neither kind made, counted 5,512 copies made and 265 left out. It was not counted again.</p>
 <h2 id="4-how-the-numbers-were-taken-and-honesty-notes">4. How the numbers were taken, and honesty notes</h2>
 <ul>
 <li>Run: <code>python -I scripts/longshot_ctl.py launch &quot;C:\Users\barto\Games\Longshot\default&quot; --repo-save market-entrance --run &lt;dir&gt; --ready bridge</code> with the environment above; then

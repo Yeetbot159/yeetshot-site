@@ -25,8 +25,9 @@ document.documentElement.dataset.theme = (() => { try { return localStorage.getI
 <main id="main">
 <h1><svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 3h14v18H5zM9 7h6M12 16v.01'/></svg>The Xbox side</h1><p class='lead'>The app, the loader, the host layer, the probe and the logs.</p><p>This page is for people who work on the Xbox side: how it is put together, what was measured, and what is open. To install and play,
 read the <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/README.md">main README</a> or the <a href="../install/">install guide</a>.</p>
-<p>Players have built the game on a Series S and a Series X, and reached the title screen, the menus, the opening movies and Kokiri Forest,
-where it stopped on 4.0.43 (issues 21 and 22). Nobody has reported the game played through. What is here:</p>
+<p>Players have built the game on a Series S and a Series X, and played Kokiri Forest and the Great Deku Tree on both; on a Series S some
+reached Hyrule Field. <a href="../status/">Where it stands</a> has the state of each area. Nobody has reported the game played
+through. What is here:</p>
 <ul>
 <li><strong>The app</strong> (<code>xbox/app</code>), YeetShot on the console: it finds the game files on a USB drive, has a <strong>Series S</strong> and a <strong>Series X</strong> mode,
 builds the game on the console, and starts it with its sound, keyboard, clipboard and links. The releases carry the Direct3D 12
