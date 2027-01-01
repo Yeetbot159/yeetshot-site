@@ -274,9 +274,8 @@ implements the copies the game makes of its own textures.</li>
 (<code>xbox/app/test/test_renderer.cpp</code>), and on a Series S by the owner, whose pictures had faults that are not explained yet. A wrong 0 is an object that
 vanishes. Without the switch every report says &quot;in view&quot;, so the game's occlusion culling cannot cull, and more
 geometry is drawn than the Vulkan path draws. What it saves was not measured.</li>
-<li><strong>Texture-to-buffer copies are left out</strong> (<code>d3d_texture.cpp</code> <code>copy_t2b</code>, <code>skipped(6, ...)</code>): counted and logged, and the
-600-present summary reports them (<code>copies: N made, M left out</code>), but nothing is copied. A feature that reads such a buffer, a
-thumbnail for one, reads stale data. The Vulkan path makes them (<code>gpu/vk/vk_xfer.cpp</code>). It needs a readback into the game's memory.</li>
+<li><strong>Texture-to-buffer copies are made since this page was first written</strong> (<a href="../d3d12/#817-a-texture-copied-into-a-buffer">its page</a>), not
+tried in the game yet. What is still left out is named there and in the log (<code>skipped(6, ...)</code>).</li>
 <li><strong>Scaled texture copies are made since this page was first written</strong>, by a compute pass (<code>scaled_copy</code>, <code>shaders/scaled_copy.comp</code>),
 but only from one 2D colour image into another. Those of a volume, of several layers, of multisampled, depth, integer or compressed
 formats, and copies between formats of other families, are still left out (<code>skipped(7, ...)</code>, the reason in the log).</li>

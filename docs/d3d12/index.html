@@ -32,11 +32,16 @@ switch named here has its row in <code>gpu/vk/switches.def</code>.</p>
 <h2 id="1-the-seam">1. The seam</h2>
 <p>The DLL exports <code>mkwvk_init</code> alone (<code>d3d_api.cpp</code>) and answers through the same table of functions as the Vulkan back end
 (<code>gpu/vk/vk_api.h</code>). <code>host/rx_backend.c</code> loads it, and falls back to Vulkan where that exists. The game's settings arrive
-as a snapshot (<code>d3d_settings.cpp</code>); the menu is drawn by the game's own side (<code>d3d_ui_game.cpp</code>, <code>d3d_ui_paint.cpp</code>).</p>
+as a snapshot (<code>d3d_settings.cpp</code>); the menu is drawn by the game's own side (<code>d3d_ui_game.cpp</code>, <code>d3d_ui_paint.cpp</code>). What its rows go by comes from here
+(<code>api_capabilities</code>, <code>api_renderer_status</code>): which upscalers and frame generation there are, which one runs, and the display's refresh.</p>
 <h2 id="2-the-replay">2. The replay</h2>
 <p>The game's NVN commands are recorded as a stream of operations and replayed in order into Direct3D 12 command lists
 (<code>d3d_replay.cpp</code>), under one lock, <code>replay_mu</code>. A queue that waits for an event stops; the present lets it go on, after
 <code>RX_D3D12_HOLD_MS</code> at most.</p>
+<p>A clear of the bound targets is cut by the game's scissor, as its draws and as the Vulkan back end's clears are (<code>d3d_clear_rect.h</code>;
+<code>RX_D3D12_NO_CLEAR_SCISSOR=1</code> clears all of them). Direct3D clears every channel of a target: a clear of some of them is a triangle that
+writes those alone, with the Vulkan back end's shaders (<code>d3d_draw.cpp</code>, <code>clear_color_masked</code>; <code>RX_D3D12_NO_MASKED_CLEARS=1</code> leaves it out).
+A stencil clear of some bits clears them all, as the Vulkan back end's does.</p>
 <h2 id="3-shaders-and-pipelines">3. Shaders and pipelines</h2>
 <p>The game's programs are Maxwell code. Eden's compiler reads them and writes SPIR-V, and Mesa's <code>spirv_to_dxil</code> turns that
 into DXIL (<code>d3d_shader.cpp</code>). The driver compiles the DXIL when a pipeline is made.</p>
@@ -151,6 +156,15 @@ game hears that it is done. A run keeps its 4096 when any of its draws has no qu
 writes color (counted with <code>=2</code>), one after the 256th, one with no depth target or one only just made, and any in the three
 pictures after a render target was refused for want of memory. So does a slot that the game or a newer report wrote in the meantime. The log's
 <code>occlusion queries:</code> line says how many reports were counted and how many of them were hidden.</p>
+<h3 id="45-indirect-draws">4.5 Indirect draws</h3>
+<p>An indirect draw's counts and bases are words in the game's memory, which a dispatch may have written. The GPU copies them into records of
+its own first (<code>d3d_draw_indirect.h</code>), then <code>ExecuteIndirect</code> reads those. A record also holds the base vertex, the base instance and the
+draw's number: a program that reads any of them gets them as root constants, the others take a plain draw.</p>
+<p>The indices and vertices are read in place, as nobody knows how many there are. Where a pool is open in parts, as on a console, that is the
+first 16 MB from the index buffer's start at least, if there is room; indices past what is open draw nothing. Left out, with the reason in the log: geometry that has to be
+copied, a primitive whose indices are made here (quads), arguments of a dispatch that was left out, more than 4096 draws in a call, and a
+program that reads its vertex's number where the driver can't set root constants so (vkd3d-proton, on some drivers).
+<code>RX_D3D12_NO_DRAW_INDIRECT=1</code> leaves all out. The log's <code>ops:</code> line counts them, and the first eight are named.</p>
 <h2 id="5-the-games-memory">5. The game's memory</h2>
 <p>The game's memory pools are opened in place, so that the GPU reads the same bytes as the CPU (<code>d3d_memory.cpp</code>). Where a
 driver cannot, the pools are copies in video memory, kept in step by the pages the CPU wrote
@@ -164,6 +178,18 @@ answer yet (<code>d3d_share_trial.cpp</code>, <code>longshot_d3d12_share_trial.b
 <h3 id="52-vram-mirrors">5.2 VRAM mirrors</h3>
 <p>Memory the shaders only read has a second copy in the GPU upload heap, which the CPU keeps in step
 (<code>RX_D3D12_MIRRORS</code>, <code>RX_D3D12_MIRROR_MB</code>). A page the GPU writes is read from its pool again.</p>
+<h3 id="53-buffer-copies-in-the-streams-order">5.3 Buffer copies in the stream's order</h3>
+<p>A buffer copy or clear of the game's is done by the CPU once the GPU passed the whole submit, so a draw after it in the same submit still
+reads the bytes before it. Vulkan makes both on the GPU, in order. <code>RX_D3D12_GPU_COPIES=1</code> does so here (<code>buffer_copy_gpu</code> and
+<code>buffer_clear_gpu</code>, <code>d3d_draw.cpp</code>). It is off until it was tried in the game.</p>
+<p><code>d3d_buffer_copy.h</code> says which can go there. The destination must be open for the GPU. A source that is not comes through the upload
+ring; one in the destination's own buffer goes through the bounce ring. These stay with the CPU, late as before: a copy over its own
+source, one past 16 MB (4 MB through the upload ring), and one that touches bytes the CPU still has to write or read late itself, which
+it would overtake. The mirror of a pool gets the same copy. Clears up to 256 bytes stay with the CPU too, which makes them at once and
+late, for the conditions it reads.</p>
+<p>Where the pools are copies, the bytes go back to the game's memory with the submit. The pages kept for that are limited
+(<code>RX_D3D12_COPY_BASE_MB</code>), and a copy that would take more than half of them is the CPU's.</p>
+<p>Uniform buffers are read by the CPU as a draw is recorded: one the game copies into is still seen only after the submit.</p>
 <h2 id="6-sync">6. Sync</h2>
 <p>Each list ends with a fence value, and the CPU learns from it what the GPU has done. A thread of its own records the lists
 (<code>d3d_recorder.cpp</code>, <code>RX_D3D12_RECORDER</code>). A draw after a copy begins a new list (<code>RX_D3D12_NO_COPY_SPLIT</code>), since drivers
@@ -251,6 +277,28 @@ draw pipelines differed from another of the same program in the bias alone, up t
 the driver has made it. <code>RX_D3D12_BIAS_BITS=5</code> (the console's; 0 elsewhere: as the game has it) keeps five significant bits of its three values
 (<code>d3d_depth_bias.h</code>): whole numbers up to 32 stay as they are, and no value moves by more than 1/32 of itself. The draws noted for Precompile are
 rounded the same way.</p>
+<h3 id="816-texture-packs">8.16 Texture packs</h3>
+<p>A mod's images in place of the game's textures (<a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/architecture.md#texture-packs-replace-at-upload">the rules</a>, <code>gpu/vk/texture_pack.h</code>),
+by <code>d3d_texture_packs.cpp</code>. A texture is looked up by its bytes when a draw or a dispatch first takes it, and again after an upload or a change of
+the packs, for 2 ms a frame. The image is a texture of its own, for a view of the whole of a plain 2D texture (<code>pack_srv</code>); copies, passes and the
+upscalers keep the game's, and a texture the GPU writes is the game's from then on. The levels are made on the decode thread, as D3D12 has no blit.
+Near <code>RX_D3D12_HARD_LIMIT_MB</code>, as on a console, they have to fit in what the game and the renderer leave of 5 GB:</p>
+<ul>
+<li>all of them together, decoded or on the GPU, take <code>RX_D3D12_TEX_PACKS_MB</code> at most (96), and their sides are halved down to 1024;</li>
+<li>they are held in blocks (BC1, BC3 with transparency, BC4 and BC5 for one and two channels), made on the decode thread, when their sides are
+multiples of 4; others are RGBA8, four to eight times as large;</li>
+<li>one is decoded at a time, and only while its decoding (192 MB for 4096 a side) fits under the limit beside 96 MB for the compiler; with less room
+it is tried up to 2048 a side; 8 MB a frame go to the GPU;</li>
+<li>what finds no room stays the game's own. An image no draw asked for in 120 presents makes room for another, and comes back when it is drawn.</li>
+</ul>
+<p>Elsewhere they count in the textures' budget. <code>RX_VK_TEX_PACKS=0</code> draws the game's own. Checked with made-up images on a software device; no pack
+has been seen in the game on this back end yet.</p>
+<h3 id="817-a-texture-copied-into-a-buffer">8.17 A texture copied into a buffer</h3>
+<p>The game also copies texels the other way, out of a texture into its own memory. The GPU copies the region into a buffer the CPU reads, and
+the retire thread writes the rows where the game asked for them once the GPU is past the submit, in order with the timeline's other writes
+(<code>copy_t2b</code>, <code>d3d_texels_back.h</code>). As with a buffer copy, a texture filled from that memory later in the same submit still gets the old bytes.
+Left out, and counted in the log: a decoded ASTC texture (as in the Vulkan back end), a multisampled one, a depth with a stencil, and a
+render target held smaller than the game's. <code>RX_D3D12_NO_TEXTURE_READBACK=1</code> leaves all of them out.</p>
 <h2 id="9-upscaling">9. Upscaling</h2>
 <p><code>d3d_temporal.cpp</code> gives an upscaler the scene's colour, depth and camera motion, and draws the game's upscale with one of two:</p>
 <ul>
@@ -258,8 +306,10 @@ rounded the same way.</p>
 SPIR-V the Vulkan back end runs, translated to DXIL. Its images take about 37 MB for 854x480 to 1280x720. The passes are made on a
 thread of their own the first time, then tried on a small made-up picture that is read back: only when it is right do they draw the
 game. A driver they do not work on keeps the stand-in, and the log says <code>AMD FSR 3.1 does not run here</code>.</li>
-<li><strong>Intel XeSS</strong> (<code>d3d_xess.cpp</code>), where its library is: a PC.</li>
+<li><strong>Intel XeSS</strong> (<code>d3d_xess.cpp</code>), where its library is: a PC. The Upscaler row's Intel XeSS and its Native AA, or <code>RX_VK_XESS</code> (0: the
+library is not loaded). The library is looked for the first time the menu asks what to offer.</li>
 </ul>
+<p>An upscaler that failed is tried again when the Upscaler or Render resolution row changes.</p>
 <p>While one of them draws, it adds to the mip bias of the game's world materials, <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/upscalers.md#texture-lod-bias">as on Vulkan</a>
 (<code>d3d_settings.h</code>, <code>settings_lod_bias</code>; the same switches). Auto is the full size here, so its bias is the 100 % one.</p>
 <p><strong>Frame generation</strong> (<code>d3d_framegen.cpp</code>; the Frame generation row, the launcher's, or <code>RX_VK_FSR_FG=1</code>) is AMD FSR 3.1's frame
@@ -276,7 +326,31 @@ game frame, while a menu is open and where the picture is not RGBA8. The log say
 <p>Things that move by themselves have no motion of their own here, so they can leave a trail. Otherwise, and until an upscaler is ready,
 AMD FSR 1 or a plain pass (8.10) stands in for the game's own network. XeSS Frame Generation and XeLL are in <code>d3d_xefg.cpp</code> and <code>d3d_xell.cpp</code>.</p>
 <h2 id="10-the-window">10. The window</h2>
-<p>A flip-model swapchain, the picture copied into it, and the shots the control bridge asks for (<code>d3d_present.cpp</code>).</p>
+<p>A flip-model swapchain, the picture copied into it, and the shots the control bridge and the mods' <code>gfx.screenshot</code> ask for (<code>d3d_present.cpp</code>).</p>
+<p>A shot is the picture at its own size, without the menu. One is read back at a time and its file is made a row at a time (<code>d3d_shot.h</code>), so that all
+of them keep one copy of the picture at most: 3.5 MB at 1280x720, 14 MB at 2560x1440. The ones asked for meanwhile wait, 16 at most; one that
+finds no room under <code>RX_D3D12_HARD_LIMIT_MB</code> is not written, and the mod is told.</p>
+<h3 id="101-the-mods-output-effects">10.1 The mods' output effects</h3>
+<p><code>gfx.outputEffect</code>'s effects (the CRT filter and Colour vision among them: <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/architecture.md#screen-effects">screen
+effects</a>, rule 7) are drawn in that copy's place, under the Insert menu and the mods'
+windows, over the game's pictures and the made ones of frame generation (<code>d3d_effects.cpp</code>; what needs no GPU in
+<code>d3d_effects_plan.h</code>, <code>tests/test_d3d12_effects.py</code>).</p>
+<ul>
+<li><strong>A pass</strong> is the mod's fragment shader, checked against the effect template as the builder checks it, translated by Mesa as the
+game's shaders are, over a full-screen triangle (<code>shaders/effect.vert</code>, whose y is turned over for Direct3D's clip space). Direct3D
+links the stages by their registers, so that vertex stage is there twice, with and without <code>uv</code>.</li>
+<li><strong>The last pass of the last effect draws into the swapchain's buffer.</strong> One effect takes no image of the picture's size, two take one,
+three or more two. The images are let go while nothing uses them, and a picture with no effect is copied as before.</li>
+<li><strong>The images may take 48 MB together on a console</strong> (<code>RX_D3D12_HARD_LIMIT_MB</code> is set), 512 MB elsewhere: an effect past that is not
+drawn, and its mod is told why. CRT at 240 lines takes 0.4 MB at 1280x720, with Colour vision after it 3.9 MB.</li>
+<li><strong>The rules are Vulkan's:</strong> the GPU time budget (<code>RX_VK_FX_BUDGET_US</code>; system mods are not stopped for it; the log says each effect's
+time once), the before/after line, <code>when</code>, the player's switch in the Mods tab, and <code>RX_VK_FX=0</code>, which draws none.</li>
+<li><strong>What differs:</strong> the effects' output is the picture's size, which Windows then scales to the screen; on Vulkan it is the window's, and
+the scaling comes first. An effect that takes nits gets the SDR picture, as there is no HDR here. A half-float picture gets no
+effects. Shots are of the game's texture, without them (<code>RX_D3D12_SHOT_MENU</code>: of the buffer, with them).</li>
+<li><strong>Not drawn yet:</strong> the effects at the gameplay upscale and after a program's draws (<code>gfx.effect</code>, <code>gfx.programs.afterDraw</code>); their
+mods are told <code>unsupported</code>, with the reason.</li>
+</ul>
 <h2 id="11-finding-a-fault">11. Finding a fault</h2>
 <ul>
 <li><strong>What is on:</strong> the log's <code>switches set</code> lines name every switch of the run.</li>
