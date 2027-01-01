@@ -249,6 +249,8 @@ thread of their own the first time, then tried on a small made-up picture that i
 game. A driver they do not work on keeps the stand-in, and the log says <code>AMD FSR 3.1 does not run here</code>.</li>
 <li><strong>Intel XeSS</strong> (<code>d3d_xess.cpp</code>), where its library is: a PC.</li>
 </ul>
+<p>While one of them draws, it adds to the mip bias of the game's world materials, <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/upscalers.md#texture-lod-bias">as on Vulkan</a>
+(<code>d3d_settings.h</code>, <code>settings_lod_bias</code>; the same switches). Auto is the full size here, so its bias is the 100 % one.</p>
 <p><strong>Frame generation</strong> (<code>d3d_framegen.cpp</code>; the Frame generation row, the launcher's, or <code>RX_VK_FSR_FG=1</code>) is AMD FSR 3.1's frame
 interpolation and optical flow (<code>d3d_fsr3fi.cpp</code>), one made frame half way between each two of the game's:</p>
 <ul>
