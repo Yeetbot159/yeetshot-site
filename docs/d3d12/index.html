@@ -107,7 +107,10 @@ running, by the row <strong>Precompile</strong>: <code>longshot_d3d12.dll</code>
 <li>
 <p><strong>Shaders.</strong> Each program of the list is translated and kept on the disk, on six workers. A program the app ended in is made last and
 alone at the next preparation, and left to play after two such ends (<code>d3d_prepare_journal.h</code>). When the whole list is kept,
-<code>longshot_d3d12_prepared.bin</code> says so, and the step is over at once the next time.</p>
+<code>longshot_d3d12_prepared.bin</code> says so, and the step is over at once the next time, unless a draw noted or shared since is of a program that is missing.</p>
+<p>A program's key has the vertex formats of its draw, which the list does not say. So each is made with those the game uses, by what its vertex stage
+reads (<code>d3d_prepare_variants.h</code>): a model with bones once, its bone indices as integers and attributes 1 and 2 packed, whichever it reads; another with floats, and
+packed as well where it reads both. Any other is made only where a noted or shared draw had it. Of 12,255 such draws 12,185 are of programs made without that.</p>
 </li>
 <li>
 <p><strong>Pipelines.</strong> The driver's pipelines are made on as many workers as in the game: first those earlier runs took long over, then the
