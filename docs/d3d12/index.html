@@ -269,7 +269,7 @@ such a draw samples a copy of the target made just before it, <code>n</code> tim
 <h3 id="813-a-depth-texture-with-no-picture">8.13 A depth texture with no picture</h3>
 <p>A shadow map's render target may be missing when it is sampled: refused as memory ran out, let go, or never drawn into as its pass was
 left out. Nothing bound reads 0, the nearest depth, which puts all of the light in the shade. It reads as the farthest depth, what the
-game clears its depth targets to, as if the pass had drawn nothing. A depth target made after it was refused begins as that too: the
+game clears its depth targets to, as if the pass had drawn nothing (<code>ones_srv</code>, as in 8.18). A depth target made after it was refused begins as that too: the
 game's clear in between went nowhere, and over a 0 nothing with a depth is drawn. <code>RX_D3D12_DEPTH_FAR=0</code> has the reads of 0 back.</p>
 <h3 id="814-compressed-textures-drawn-into">8.14 Compressed textures drawn into</h3>
 <p>As an area loads the game draws the slices of two 64 x 64 x 64 BC4 noise volumes through RGBA16UI views, one texel a block. D3D12 makes
@@ -310,7 +310,8 @@ render target held smaller than the game's. <code>RX_D3D12_NO_TEXTURE_READBACK=1
 dispatches) and the <a href="https://github.com/Yeetbot159/Yeetshot/blob/HEAD/docs/dev/reference/ray-tracing.md">light mask</a> that holds it beside the sun's shadows, cleared to ones and drawn with MIN. With no
 room for one nothing was bound there, which reads as 0: every shade black, or the whole scene, and the game, which measures its picture,
 brightened what was left to white. Such an image reads as ones now, as if nothing stood in the light's way (<code>d3d_light_whole.h</code>, <code>light_whole_srv</code>).
-The view itself says 1 (<code>light_map</code>): what stands in is one texel, and a fetch of any other would read 0. Such an image is:</p>
+What stands in is as large as the image (<code>ones_size</code>, 2 MB at most): a pass over the screen fetches texels by number, and one past the edge reads 0 on
+Direct3D's own runtime, though the view says 1 (vkd3d-proton goes by the view). Such an image is:</p>
 <ul>
 <li>an R8 storage image in the screen's shape that found no room, or whose dispatch was left out with none there from before;</li>
 <li>an 8-bit colour target that found no room, once the game cleared it to ones. One made there later begins with ones, as the clear went nowhere.</li>
