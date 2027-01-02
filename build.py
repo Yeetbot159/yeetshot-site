@@ -54,14 +54,14 @@ def read_status(readme):
     rows = []
     for item, text in re.findall(r"^\| *(.+?) *\| *(.+?) *\|$", part, re.M)[2:]:
         plain = text.replace("*", "")
-        label = "Works, roughly" if plain.startswith("Works, roughly") else "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Reached once" if plain.startswith("Reached once") else "Not known" if plain.startswith("Nobody") else "See details"
+        label = "Works, roughly" if plain.startswith("Works, roughly") else "Works" if plain.startswith("Works") else "Open problem" if plain.startswith("Open") else "Reached once" if plain.startswith("Reached once") else "Reached" if plain.startswith("Reached") else "Not known" if plain.startswith("Nobody") else "See details"
         detail = re.sub(r"^(\*\*)?(Works, roughly|Works|Open|Reached once)\b[.:]?(\*\*)?[.:]?\s*", "", text)
         rows.append({"item": item, "label": label, "detail": detail[:1].upper() + detail[1:]})
     journey = []
     for step, word in [("Install", "installing"), ("Build on the console", "building"), ("Title and menus", "title screen"),
-                       ("Opening movies", "opening"), ("Kokiri Forest", "kokiri"), ("Great Deku Tree", "deku tree"), ("Hyrule Field", "hyrule"), ("Lost Woods", "lost woods"), ("The whole game", "whole game")]:
+                       ("Opening movies", "opening"), ("Kokiri Forest", "kokiri"), ("Great Deku Tree", "deku tree"), ("Hyrule Field", "hyrule field"), ("Hyrule Castle", "hyrule castle"), ("Lost Woods", "lost woods"), ("The whole game", "whole game")]:
         row = next((x for x in rows if word in x["item"].lower()), None)
-        if not row and word in ("deku tree", "hyrule", "lost woods"):  # places with a row of their own only while there is something to say
+        if not row and word in ("deku tree", "hyrule field", "hyrule castle", "lost woods"):  # places with a row of their own only while there is something to say
             continue
         if not row:
             raise LookupError(f"the README's status table has no row about: {word}")
@@ -118,6 +118,7 @@ HYRULE = any(j["step"] == "Hyrule Field" and j["state"] != "Open problem" for j 
 _places = [("the " if j["step"].startswith(("Great", "Lost")) else "") + j["step"] for j in OPEN]
 PLACES = " and ".join([", ".join(_places[:-1])] * (len(_places) > 1) + _places[-1:])
 IN_GAME = any(j["step"] == "Kokiri Forest" and j["state"].startswith("Works") for j in D["journey"])
+CASTLE = any(j["step"] == "Hyrule Castle" and j["state"] != "Open problem" for j in D["journey"])
 DEKU = any(j["step"] == "Great Deku Tree" and j["state"].startswith("Works") for j in D["journey"])
 WARNING = f"It can still crash, above all when the memory is full{' and in ' + PLACES if DEKU else ' and around ' + PLACES}." if OPEN else "This is not a finished port."
 V = D["xbox_stable"]
@@ -390,7 +391,7 @@ def pics(base, step):
 def trail(base=None):
     """The way through the game as a map: a list on a phone, a winding path where there is room."""
     j = D["journey"]
-    n, now = len(j), next((i for i, x in enumerate(j) if not x["state"].startswith("Works")), len(j) - 1)
+    n, now = len(j), max([i for i, x in enumerate(j) if x["state"].startswith(("Works", "Reached"))], default=0)  # the furthest anyone got
     at = [(round(60 + i * 880 / (n - 1)), 150 if i % 2 else 60) for i in range(n)]
     way = lambda pts: f"M{pts[0][0]} {pts[0][1]}" + "".join(f"C{(a[0] + b[0]) // 2} {a[1]} {(a[0] + b[0]) // 2} {b[1]} {b[0]} {b[1]}" for a, b in zip(pts, pts[1:]))
     trees = "".join(f"<path d='M{x} {y}l{w} {h}h-{2 * w}z'/>" for x, y, w, h in [((i * 137 + 40) % 1000, 8 + (i * 71) % 190, 9 + i % 4 * 3, 34 + i % 3 * 12) for i in range(26)])
@@ -416,8 +417,8 @@ TALK = f"""<section class="call kofi talk">
 SHELF = "<ul class='shelf'>" + "".join(f"<li><a href='{docs.URL}/{p}/'><span>{t}</span></a></li>" for p, t in [
     ("install", "Install guide"), ("launcher", "The launcher"), ("troubleshooting", "Fix a problem"), ("updating", "Updates and saves"),
     ("glossary", "Words explained"), ("how-it-works", "How it works"), ("xbox", "The Xbox side"), ("d3d12", "Direct3D 12")]) + "</ul>"
-NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>{"Out in Hyrule Field" if HYRULE else "Inside the Great Deku Tree" if DEKU else "We are in the game"}</h2>
-<p>{"A player has made it out of the forest to Hyrule Field on a real Series S. How well it runs there is not reported yet. " if HYRULE else ""}{"Players have been inside the Great Deku Tree on a real Series X and a real Series S, and one has finished it." if DEKU else "Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S."}</p>
+NEWSBOX = f"""<section class="news"><p class="tag">New</p><h2>{"We met Zelda" if CASTLE else "Out in Hyrule Field" if HYRULE else "Inside the Great Deku Tree" if DEKU else "We are in the game"}</h2>
+<p>{"A player on a real Series X cleared the Great Deku Tree, crossed Hyrule Field and met Zelda at Hyrule Castle. The game closed during the talk, with the memory full. " if CASTLE else "A player has made it out of the forest to Hyrule Field on a real Series S. " if HYRULE else ""}{"Players have been inside the Great Deku Tree on a real Series X and a real Series S, and one has finished it." if DEKU else "Players now walk around in Kokiri Forest, explore, and talk to the people there, on a real Series X and a real Series S."}</p>
 <p>{f"Not there yet: the game still crashes {'in' if DEKU else 'around'} {PLACES}, and it can close when the memory is full." if OPEN else ""} <a href="status/">What works, place by place</a></p></section>""" if IN_GAME else ""
 home = f"""
 <section class="hero">
