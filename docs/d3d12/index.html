@@ -131,6 +131,10 @@ fragment or vertex shader into the same targets. It first tries the guess on the
 guess gives fewer than a quarter, it makes none. A wrong guess costs its time only: the game takes a pipeline by all of its state. The guesses
 take <code>RX_D3D12_DRAWS_AHEAD</code> minutes at most and leave the last quarter of the store to play; the next Precompile goes on from there
 (<code>longshot_d3d12_draws_made.bin</code>).</p>
+<p>Some 40 of them take a Series S's driver one to four minutes each, at every start, with up to 600 MB in use while it makes one. That is no
+reason to stop: past the 250 MB the step goes on beside them while the made ones, at 96 KB each since the last count under the line, fit
+(<code>d3d_prepare_room.h</code>), twelve under way at once. Each of them stopped all the others until it was made: in two players' logs 1,332 to 2,314 s of
+steps of 1,745 to 3,085 s, three quarters of the time.</p>
 <p><strong>Shared by players.</strong> After the noted ones, and before any guess, come those other consoles noted. The launcher writes what this console noted and
 the package has not into <code>pipelines_to_share.txt</code> beside <code>launcher.log</code> (at its start, and by the row <strong>Share pipelines</strong>; <code>share_pipelines.h</code>). Players attach that
 file to a comment of <a href="https://github.com/Yeetbot159/Yeetshot/issues/60">issue 60</a>. The package's build takes the files in (<code>scripts/d3d12_pipelines.py gather</code>), refuses any with a number
