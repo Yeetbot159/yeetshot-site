@@ -382,3 +382,9 @@ nav a.wiki:not(.btn):hover{background:var(--link);color:var(--page)}
 .pics a{flex:1 1 14rem;max-width:22rem}
 .pics img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:#000}
 @media (max-width:760px){.hero-art{grid-row:1}.hero-art .shot{width:min(36vw,10rem)}}
+
+/* the Ko-fi button at the top */
+header .love.cup{padding:0;background:none;border:0;line-height:0;transition:transform .2s}
+header .love.cup:hover{transform:scale(1.06)}
+header .love.cup img{display:block;height:2.25rem;width:auto}
+@media (max-width:520px){header{position:relative}header .brand{flex:0 0 100%;min-height:2.6rem}header .love.cup{position:absolute;top:.85rem;right:1rem;margin:0}header .love.cup img{height:1.7rem}}
