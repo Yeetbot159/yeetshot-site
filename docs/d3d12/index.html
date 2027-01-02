@@ -378,6 +378,9 @@ them, and a program the GPU stood in for a second is left out from the next star
 tried again later (<code>d3d_retry.h</code>). Mesa's conversion and the driver's compiler are started once there is room for them.</li>
 <li><strong>What ends the app past every handler</strong> (<code>d3d_ends.h</code>): <code>std::terminate</code> and <code>abort()</code> write a <code>FATAL:</code> line, the memory in use and
 the calls, each as its module's address and the place in it. Mesa's DLL has a C runtime of its own, and its <code>abort()</code> is not seen.</li>
+<li><strong>What waiting shaders hold:</strong> each program queued for a worker keeps the IR of its stages. On a console no more than 96 MB of it waits, 24 MB near the
+memory's limit (<code>d3d_ir_waiting.h</code>); past that the next program is made at once on the thread that asks. The line <code>MB in use of ...</code> says how much waits.</li>
+<li><strong>The program cache knows Mesa's DLL by its bytes</strong> (<code>d3d_file_id.h</code>), not by the time it was written: an update of the app writes the same DLL anew.</li>
 <li><strong>An update that keeps the program cache:</strong> a changed line of a stamped file (<code>build.py</code> <code>STAMPED</code>) that cannot alter a shader ends
 in <code>// stamp: &lt;the line before&gt;</code>, and the stamp reads that. A new stamp has every console make all its shaders again.</li>
 <li><strong>DRED</strong>, Direct3D's own record of a lost device: the page faults in every run, the breadcrumbs too in the run after a
